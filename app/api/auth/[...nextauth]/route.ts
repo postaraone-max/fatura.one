@@ -32,6 +32,7 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        // ✅ FIXED: Removed logoUrl (field doesn't exist)
         return {
           id: user.id,
           email: user.email as string,
@@ -54,7 +55,6 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        // ✅ FIXED: Use Object.assign to add properties
         session.user = {
           ...session.user,
           id: token.id as string,
