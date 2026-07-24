@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "vercel-build": "prisma generate && next build",
+   "vercel-build": "npx prisma generate --schema=./prisma/schema.prisma && next build",
     "postinstall": "prisma generate"
   },
   "dependencies": {
