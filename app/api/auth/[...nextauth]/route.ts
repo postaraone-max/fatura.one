@@ -32,7 +32,7 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        // ✅ FIXED: Removed logoUrl (field doesn't exist)
+        // ✅ logoUrl REMOVED
         return {
           id: user.id,
           email: user.email as string,
