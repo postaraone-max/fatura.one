@@ -9,8 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-   "vercel-build": "npx prisma generate --schema=./prisma/schema.prisma && next build",
-   "postinstall": "npx prisma generate --schema=./prisma/schema.prisma"
+    "vercel-build": "npx prisma generate --schema=./prisma/schema.prisma && next build",
+    "postinstall": "npx prisma generate --schema=./prisma/schema.prisma"
   },
   "dependencies": {
     "@auth/core": "^0.34.3",
