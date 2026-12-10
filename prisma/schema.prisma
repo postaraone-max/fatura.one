@@ -97,3 +97,11 @@ model keepalive {
   id        Int      @id @default(1) @db.SmallInt
   pinged_at DateTime @default(now()) @db.Timestamptz(6)
 }
+
+model InvoiceDraft {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  data      Json
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

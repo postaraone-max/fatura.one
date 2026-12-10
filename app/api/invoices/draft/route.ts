@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Get user ID from session (adjust based on your NextAuth config)
-  const userId = session.user.id || session.user.sub;
+  const sessionUser = session.user as { id?: string; sub?: string }; const userId = sessionUser.id || sessionUser.sub;
   if (!userId) {
     return NextResponse.json({ error: "Invalid user" }, { status: 401 });
   }
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = session.user.id || session.user.sub;
+  const sessionUser = session.user as { id?: string; sub?: string }; const userId = sessionUser.id || sessionUser.sub;
   if (!userId) {
     return NextResponse.json({ error: "Invalid user" }, { status: 401 });
   }
