@@ -1,4 +1,4 @@
-generator client {
+﻿generator client {
   provider = "prisma-client-js"
 }
 
@@ -8,25 +8,29 @@ datasource db {
 }
 
 model User {
-  id                   String    @id @default(cuid())
+  id                   String        @id @default(cuid())
   name                 String?
-  email                String?   @unique
-  phone                String?   @unique
+  email                String?       @unique
+  phone                String?       @unique
   password             String?
   emailVerified        DateTime?
   image                String?
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
-  totalInvoicesCreated Int       @default(0)
-  role                 String    @default("user")
-  subscriptionStatus   String?   @default("inactive")
-  plan                 String?   @default("free")
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  totalInvoicesCreated Int           @default(0)
+  role                 String        @default("user")
+  subscriptionStatus   String?       @default("inactive")
+  plan                 String?       @default("free")
   stripeCustomerId     String?
   stripeSubscriptionId String?
   subscriptionEnds     DateTime?
   logoUrl              String?
   clients              Client[]
   invoices             Invoice[]
+  InvoiceDraft         InvoiceDraft?
+  plan                String    @default("FREE")
+  monthlyInvoiceCount Int       @default(0)
+  monthlyInvoiceReset DateTime?
 }
 
 model Client {
@@ -105,3 +109,4 @@ model InvoiceDraft {
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+

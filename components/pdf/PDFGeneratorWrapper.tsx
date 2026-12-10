@@ -1,8 +1,12 @@
+﻿import type React from 'react';
 import dynamic from 'next/dynamic';
 
 // Dynamically import PDFGenerator to avoid SSR issues
-export const PDFGenerator = dynamic(
-  () => import('./PDFGenerator').then((mod) => mod.PDFGenerator),
+export const PDFGenerator = dynamic<React.ComponentType<any>>(
+  () =>
+    import('./PDFGenerator').then(
+      (mod: any) => (mod.PDFGenerator || mod.default) as React.ComponentType<any>
+    ),
   { ssr: false }
 );
 
