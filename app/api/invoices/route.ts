@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
     const invoice = await prisma.invoice.create({
       data: {
         invoiceNumber,
+        publicToken: randomBytes(16).toString('hex'),
         customerName: body.customerName || 'Guest',
         customerEmail: body.customerEmail || '',
         customerPhone: body.customerPhone || '',

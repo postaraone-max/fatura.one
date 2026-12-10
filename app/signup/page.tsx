@@ -1,5 +1,6 @@
-'use client';
+"use client";
 
+import { useSession } from "next-auth/react";
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -7,6 +8,7 @@ import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/provider';
 
 export default function SignupPage() {
+  const { data: session } = useSession();
   const { t } = useI18n();
   const router = useRouter();
   const [name, setName] = useState('');
@@ -126,7 +128,7 @@ export default function SignupPage() {
           <Link href="/login" className="text-blue-500 hover:underline">
             {t('login')}
           </Link>
-        </p>
+      </p>
       </div>
     </div>
   );

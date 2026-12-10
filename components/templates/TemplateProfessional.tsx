@@ -45,7 +45,7 @@ export default function TemplateProfessional({ data, logoUrl, invoiceNumber }: P
       <Page size="A4" style={styles.page}>
         <View style={styles.headerBar}>
           <View>
-            <Text style={styles.headerTitle}>{docTypeMap[data.documentType] || "INVOICE"}</Text>
+            <Text style={styles.headerTitle}>{docTypeMap[data.documentType ?? "invoice"] || "INVOICE"}</Text>
             <Text style={styles.headerSub}>#{invoiceNumber || "DRAFT-001"}</Text>
           </View>
           {logoUrl && <Image src={logoUrl} style={{ width: 60, height: 60, backgroundColor: "#ffffff", padding: 4 }} />}

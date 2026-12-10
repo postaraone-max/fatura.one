@@ -1,5 +1,5 @@
 'use client';
-
+import Link from "next/link";
 import { useState } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
 import Step1_Type from './Step1_Type';
@@ -13,21 +13,37 @@ export default function InvoiceNew() {
   const [step, setStep] = useState(1);
   const [selectedType, setSelectedType] = useState('invoice');
   const [formData, setFormData] = useState({
+    senderName: '',
+    senderEmail: '',
+    senderPhone: '',
+    senderAddress: '',
+    senderVatNumber: '',
     customerName: '',
     customerEmail: '',
     customerPhone: '',
     customerAddress: '',
+    customerVatNumber: '',
+    taxRate: 25,
     items: [{ description: '', quantity: 1, price: 0 }],
     bankName: '',
     bankAccount: '',
     bankAccountName: '',
     currency: 'SEK',
-    template: 'minimal',
+    template: 'professional',
   });
+
+  const computeGrossTotal = () => {
+    const subtotal = formData.items.reduce(
+      (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0),
+      0
+    );
+    const rate = Number(formData.taxRate ?? 25);
+    return subtotal + subtotal * (rate / 100);
+  };
 
   const handleNext = () => {
     if (step === 1 && !selectedType) {
-      alert(t('required'));
+      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
       return;
     }
     setStep(step + 1);
@@ -37,20 +53,17 @@ export default function InvoiceNew() {
     setStep(step - 1);
   };
 
-  // ✅ CREATE: Save invoice to database
   const handleCreate = async () => {
     try {
       const invoiceData = {
         ...formData,
         type: selectedType,
-        total: formData.items.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        total: computeGrossTotal(),
       };
 
       const response = await fetch('/api/invoices/create', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(invoiceData),
       });
 
@@ -59,32 +72,25 @@ export default function InvoiceNew() {
         throw new Error(error);
       }
 
-      const result = await response.json();
-      console.log('Invoice created:', result);
-      
-      // ✅ Show success and redirect
-      alert('✅ Invoice created successfully!');
+      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
       router.push('/invoices');
     } catch (error) {
       console.error('Error creating invoice:', error);
-      alert('❌ Failed to create invoice. Please try again.');
+      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
     }
   };
 
-  // ✅ SEND: Save invoice and show success
   const handleSend = async () => {
     try {
       const invoiceData = {
         ...formData,
         type: selectedType,
-        total: formData.items.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        total: computeGrossTotal(),
       };
 
       const response = await fetch('/api/invoices/create', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(invoiceData),
       });
 
@@ -93,44 +99,46 @@ export default function InvoiceNew() {
         throw new Error(error);
       }
 
-      const result = await response.json();
-      console.log('Invoice created and sent:', result);
-      
-      // ✅ Show success and redirect
-      alert('✅ Invoice sent successfully!');
+      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
       router.push('/invoices');
     } catch (error) {
       console.error('Error sending invoice:', error);
-      alert('❌ Failed to send invoice. Please try again.\n\nError: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
     }
-  };
-
-  const handleDownload = () => {
-    alert('📥 Download feature coming soon!');
-  };
-
-  const handleShare = () => {
-    alert('🔗 Share feature coming soon!');
   };
 
   return (
     <div className="max-w-4xl mx-auto p-6">
+      {/* Sticky Top Navigation & Back Button */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 mb-6 shadow-sm">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-blue-600 transition-colors"
+          >
+            <span aria-hidden="true">&larr;</span> {t('backToDashboard', 'Back to Dashboard')}
+          </Link>
+          <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+            {t('createInvoiceBtn', 'Create Invoice')}
+          </span>
+        </div>
+      </header>
+
       <h1 className="text-2xl font-bold mb-6">{t('createInvoice')}</h1>
 
-      {/* Step Progress */}
       <div className="flex items-center gap-4 mb-8">
         <div className={`flex-1 h-2 rounded ${step >= 1 ? 'bg-blue-500' : 'bg-gray-200'}`} />
         <div className={`flex-1 h-2 rounded ${step >= 2 ? 'bg-blue-500' : 'bg-gray-200'}`} />
         <div className={`flex-1 h-2 rounded ${step >= 3 ? 'bg-blue-500' : 'bg-gray-200'}`} />
       </div>
 
-      {/* Step Content */}
       {step === 1 && (
         <div>
           <h2 className="text-lg font-semibold mb-4">{t('step1')}</h2>
           <Step1_Type selectedType={selectedType} onSelect={setSelectedType} />
           <div className="flex justify-end mt-6">
             <button
+              type="button"
               onClick={handleNext}
               className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
             >
@@ -146,12 +154,14 @@ export default function InvoiceNew() {
           <Step2_Details formData={formData} setFormData={setFormData} />
           <div className="flex justify-between mt-6">
             <button
+              type="button"
               onClick={handleBack}
               className="bg-gray-200 px-6 py-2 rounded-lg hover:bg-gray-300"
             >
               {t('back') || 'Back'}
             </button>
             <button
+              type="button"
               onClick={handleNext}
               className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
             >
@@ -164,15 +174,14 @@ export default function InvoiceNew() {
       {step === 3 && (
         <div>
           <h2 className="text-lg font-semibold mb-4">{t('step3')}</h2>
-          <Step3_Preview 
+          <Step3_Preview
             data={formData}
             onSend={handleSend}
-            onDownload={handleDownload}
-            onShare={handleShare}
             onCreate={handleCreate}
           />
           <div className="flex justify-between mt-6">
             <button
+              type="button"
               onClick={handleBack}
               className="bg-gray-200 px-6 py-2 rounded-lg hover:bg-gray-300"
             >

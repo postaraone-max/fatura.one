@@ -21,7 +21,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     }
 
     const body = await req.json();
-    const { name, phone, email, address, taxId } = body;
+    const { name, phone, email, address, vatNumber } = body;
 
     const existing = await prisma.client.findFirst({
       where: { id: params.id, userId },
@@ -32,7 +32,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     const client = await prisma.client.update({
       where: { id: params.id },
-      data: { name, phone, email, address, taxId },
+      data: { name, phone, email, address, vatNumber },
     });
 
     return NextResponse.json(client);

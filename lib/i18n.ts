@@ -3,16 +3,16 @@ export type Lang = "sv" | "en";
 export const DICT = {
   // Common
   back: { sv: "Tillbaka", en: "Back" },
-  content: { sv: "Innehåll", en: "Content" },
+  content: { sv: "Innehï¿½ll", en: "Content" },
   status: { sv: "Status:", en: "Status:" },
   created: { sv: "Skapad:", en: "Created:" },
 
   // Decisions (actions)
-  submitForApproval: { sv: "Skicka för godkännande", en: "Submit for approval" },
-  approve: { sv: "Godkänn", en: "Approve" },
-  lockDecision: { sv: "Lås beslut", en: "Lock decision" },
+  submitForApproval: { sv: "Skicka fï¿½r godkï¿½nnande", en: "Submit for approval" },
+  approve: { sv: "Godkï¿½nn", en: "Approve" },
+  lockDecision: { sv: "Lï¿½s beslut", en: "Lock decision" },
   working: { sv: "Arbetar...", en: "Working..." },
-  somethingWentWrong: { sv: "Något gick fel.", en: "Something went wrong." },
+  somethingWentWrong: { sv: "Nï¿½got gick fel.", en: "Something went wrong." },
 
   // Generic errors
   notFound: { sv: "Hittades inte.", en: "Not found." },

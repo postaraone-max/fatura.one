@@ -1,3 +1,4 @@
+import { StandardFonts } from 'pdf-lib';
 import { PDFDocument, rgb } from 'pdf-lib';
 
 export interface InvoiceData {
@@ -25,8 +26,8 @@ export async function generatePDF(data: InvoiceData): Promise<Buffer> {
     const page = pdfDoc.addPage([595, 842]); // A4 size
     
     // Get the standard font - using built-in fonts to avoid issues
-    const font = await pdfDoc.embedStandardFont('Helvetica');
-    const fontBold = await pdfDoc.embedStandardFont('Helvetica-Bold');
+    const font = await pdfDoc.embedStandardFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedStandardFont(StandardFonts.HelveticaBold);
     
     const { width, height } = page.getSize();
     let y = height - 50;

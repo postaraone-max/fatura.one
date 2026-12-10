@@ -1,43 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { CheckCircle } from 'lucide-react';
 
-export default function PaymentSuccessPage() {
+function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const sessionResult = useSession();
+  const { data: session, status } = sessionResult ?? {
+    data: null,
+    status: 'unauthenticated' as const,
+  };
   const [message, setMessage] = useState('Your subscription is being activated...');
 
   useEffect(() => {
-    // If not logged in, redirect to login
     if (status === 'unauthenticated') {
-      router.push('/login?callbackUrl=/payment/success');
+      const sessionId = searchParams.get('session_id');
+      const callbackUrl = sessionId
+        ? `/payment/success?session_id=${encodeURIComponent(sessionId)}`
+        : '/payment/success';
+      router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
       return;
     }
 
     if (status === 'authenticated' && session?.user) {
-      // Check if user is upgraded
       const checkUpgrade = async () => {
         try {
           const res = await fetch('/api/user/me');
           const data = await res.json();
-          
+
           if (data.plan && data.plan !== 'free') {
-            setMessage(`✅ Payment successful! You are now on the ${data.plan} plan.`);
+            setMessage(`[OK] Payment successful! You are now on the ${data.plan} plan.`);
           } else {
-            setMessage('⚠️ Payment received, but plan update is pending. Please wait a moment.');
+            setMessage('[!] Payment received, but plan update is pending. Please wait a moment.');
           }
-        } catch (error) {
-          setMessage('✅ Payment successful! Your account is being upgraded.');
+        } catch {
+          setMessage('[OK] Payment successful! Your account is being upgraded.');
         }
       };
 
       checkUpgrade();
     }
-  }, [status, session, router]);
+  }, [status, session, router, searchParams]);
 
   if (status === 'loading') {
     return (
@@ -54,7 +60,7 @@ export default function PaymentSuccessPage() {
           <CheckCircle className="w-16 h-16 text-green-500" />
         </div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          Payment Successful! 🎉
+          Payment Successful!
         </h1>
         <p className="text-gray-600 dark:text-gray-400 mb-4">
           {message}
@@ -75,5 +81,19 @@ export default function PaymentSuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      }
+    >
+      <PaymentSuccessContent />
+    </Suspense>
   );
 }

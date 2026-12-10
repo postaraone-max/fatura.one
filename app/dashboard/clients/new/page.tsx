@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 export default function NewClientPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', taxId: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', vatNumber: '' });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -24,7 +24,7 @@ export default function NewClientPage() {
         <input type="text" placeholder="Phone" className="border p-2 w-full" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
         <input type="email" placeholder="Email" className="border p-2 w-full" value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
         <input type="text" placeholder="Address" className="border p-2 w-full" value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
-        <input type="text" placeholder="Tax ID" className="border p-2 w-full" value={form.taxId} onChange={e => setForm({...form, taxId: e.target.value})} />
+        <input type="text" placeholder="Tax ID" className="border p-2 w-full" value={form.vatNumber} onChange={e => setForm({...form, vatNumber: e.target.value})} />
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">Save</button>
       </form>
     </div>

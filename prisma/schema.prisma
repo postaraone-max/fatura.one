@@ -19,32 +19,37 @@ model User {
   updatedAt            DateTime  @updatedAt
   totalInvoicesCreated Int       @default(0)
   role                 String    @default("user")
-  subscriptionStatus   String?   @default("active")
+  subscriptionStatus   String?   @default("inactive")
   plan                 String?   @default("free")
   stripeCustomerId     String?
   stripeSubscriptionId String?
-  subscriptionEnds     DateTime? @db.Timestamp(6)
+  subscriptionEnds     DateTime?
+  logoUrl              String?
   clients              Client[]
   invoices             Invoice[]
 }
 
 model Client {
-  id        String    @id @default(cuid())
-  name      String
-  phone     String?
-  email     String?
-  address   String?
-  taxId     String?
-  userId    String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  user      User?     @relation(fields: [userId], references: [id])
-  invoices  Invoice[]
+  id         String    @id @default(cuid())
+  name       String
+  phone      String?
+  email      String?
+  address    String?
+  city       String?
+  postalCode String?
+  country    String?
+  vatNumber  String?
+  userId     String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id])
+  invoices   Invoice[]
 }
 
 model Invoice {
   id              String        @id @default(cuid())
   invoiceNumber   String        @unique
+  publicToken     String?       @unique
   userId          String
   clientId        String?
   customerName    String
@@ -56,11 +61,15 @@ model Invoice {
   bankAccountName String?
   total           Float
   status          String        @default("DRAFT")
+  paymentStatus   String?       @default("PENDING")
+  paidAt          DateTime?
+  logoUrl         String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   viewCount       Int?          @default(0)
-  viewedAt        DateTime?     @db.Timestamp(6)
-  lastViewedAt    DateTime?     @db.Timestamp(6)
+  viewedAt        DateTime?
+  lastViewedAt    DateTime?
+  customerAddress String?
   client          Client?       @relation(fields: [clientId], references: [id])
   user            User          @relation(fields: [userId], references: [id])
   items           InvoiceItem[]
@@ -81,4 +90,10 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model keepalive {
+  id        Int      @id @default(1) @db.SmallInt
+  pinged_at DateTime @default(now()) @db.Timestamptz(6)
 }

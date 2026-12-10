@@ -44,12 +44,13 @@ export default function InvoicesPage() {
   }, []);
 
   if (loading) return <div className="p-4">{t('loading')}</div>;
-  
+
   if (error) return (
     <div className="p-4 text-red-500">
       <p><strong>{t('error')}:</strong></p>
       <p className="text-sm">{error}</p>
-      <button 
+      <button
+        type="button"
         onClick={() => window.location.reload()}
         className="mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
       >
@@ -116,12 +117,18 @@ export default function InvoicesPage() {
                   <td className="border p-2">
                     {inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="border p-2 text-center">
+                  <td className="border p-2 text-center space-x-3">
                     <Link
                       href={`/invoice/${inv.id}/view`}
                       className="text-blue-600 hover:underline"
                     >
                       {t('view') || 'View'}
+                    </Link>
+                    <Link
+                      href={`/invoice/edit/${inv.id}`}
+                      className="text-amber-600 hover:underline"
+                    >
+                      Edit
                     </Link>
                   </td>
                 </tr>

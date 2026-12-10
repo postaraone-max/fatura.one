@@ -1,181 +1,305 @@
-'use client';
+﻿'use client';
 
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { CheckIcon } from '@heroicons/react/24/outline';
+import { useLanguage } from '@/context/LanguageContext';
+import LocaleHeader from '@/components/LocaleHeader';
 
-const plans = [
-  {
-    name: 'Free',
-    price: '$0',
-    description: 'Perfect for getting started',
-    features: [
-      '2 invoices per month',
-      '2 templates',
-      'Basic PDF export',
-      'Email support',
+interface PlanContent {
+  name: string;
+  price: string;
+  period?: string;
+  description: string;
+  features: string[];
+  cta: string;
+  popular?: boolean;
+}
+
+const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: PlanContent[] }> = {
+  en: {
+    title: 'Simple, Transparent Pricing',
+    subtitle: 'Choose the plan that fits your business needs. Upgrade or downgrade anytime.',
+    plans: [
+      {
+        name: 'Free',
+        price: '$0',
+        description: 'Perfect for getting started',
+        features: [
+          '2 invoices per month',
+          '2 templates',
+          'Basic PDF export',
+          'Email support',
+        ],
+        cta: 'Current Plan',
+        popular: false,
+      },
+      {
+        name: 'Pro',
+        price: '$19',
+        period: '/month',
+        description: 'For growing businesses',
+        features: [
+          'Unlimited invoices',
+          '5 professional templates',
+          'Logo upload',
+          'Send via email',
+          'WhatsApp sharing',
+          'View tracking',
+          'Priority support',
+        ],
+        cta: 'Upgrade to Pro',
+        popular: true,
+      },
+      {
+        name: 'Business',
+        price: '$49',
+        period: '/month',
+        description: 'For established companies with complex needs',
+        features: [
+          'Everything in Pro',
+          'Custom VAT configurations',
+          'Multi-currency support',
+          'Team members & roles',
+          'Dedicated account manager',
+        ],
+        cta: 'Contact Sales',
+        popular: false,
+      },
     ],
-    cta: 'Current Plan',
-    popular: false,
   },
-  {
-    name: 'Pro',
-    price: '$19',
-    period: '/month',
-    description: 'For growing businesses',
-    features: [
-      'Unlimited invoices',
-      '5 professional templates',
-      'Logo upload',
-      'Send via email',
-      'WhatsApp sharing',
-      'View tracking',
-      'Priority support',
+  ar: {
+    title: 'أسعار بسيطة وشفافة',
+    subtitle: 'اختر الخطة التي تناسب احتياجات عملك. يمكنك الترقية أو التخفيض في أي وقت.',
+    plans: [
+      {
+        name: 'المجانية',
+        price: '0$',
+        description: 'مثالية للبدء واستكشاف المنصة',
+        features: [
+          'فاتورتان شهرياً',
+          'قالَبان متاحان',
+          'تصدير أساسي بصيغة PDF',
+          'دعم عبر البريد الإلكتروني',
+        ],
+        cta: 'الخطة الحالية',
+        popular: false,
+      },
+      {
+        name: 'المحترفة (Pro)',
+        price: '19$',
+        period: '/شهرياً',
+        description: 'للأعمال والشركات النامية',
+        features: [
+          'فواتير غير محدودة',
+          '5 قوالب احترافية',
+          'إمكانية رفع الشعار',
+          'إرسال الفواتير عبر البريد',
+          'مشاركة الفواتير عبر واتساب',
+          'تتبع مشاهدات الفواتير',
+          'أولوية في الدعم الفني',
+        ],
+        cta: 'الترقية إلى Pro',
+        popular: true,
+      },
+      {
+        name: 'الشركات (Business)',
+        price: '49$',
+        period: '/شهرياً',
+        description: 'للشركات والمؤسسات ذات الاحتياجات المتقدمة',
+        features: [
+          'جميع ميزات Pro',
+          'تخصيص متقدم لضريبة القيمة المضافة',
+          'دعم متعدد للعملات',
+          'إدارة فريق العمل والأدوار',
+          'مدير حساب مخصص',
+        ],
+        cta: 'تواصل مع المبيعات',
+        popular: false,
+      },
     ],
-    cta: 'Upgrade to Pro',
-    popular: true,
   },
-  {
-    name: 'Business',
-    price: '$49',
-    period: '/month',
-    description: 'For teams and agencies',
-    features: [
-      'All Pro features',
-      '5 team members',
-      'Auto-reminders',
-      'Bulk invoicing',
-      'API access',
-      'Custom branding',
-      '24/7 phone support',
+  sv: {
+    title: 'Enkel och tydlig prissättning',
+    subtitle: 'Välj den plan som passar ditt företag bäst. Uppgradera eller ändra när du vill.',
+    plans: [
+      {
+        name: 'Gratis',
+        price: '0 kr',
+        description: 'Perfekt för att komma igång',
+        features: [
+          '2 fakturor per månad',
+          '2 mallar',
+          'Standard PDF-export',
+          'E-postsupport',
+        ],
+        cta: 'Nuvarande plan',
+        popular: false,
+      },
+      {
+        name: 'Pro',
+        price: '199 kr',
+        period: '/månad',
+        description: 'För växande företag och entreprenörer',
+        features: [
+          'Obegränsat antal fakturor',
+          '5 professionella mallar',
+          'Logotypuppladdning',
+          'Skicka via e-post',
+          'Dela via WhatsApp',
+          'Visningsspårning',
+          'Prioriterad support',
+        ],
+        cta: 'Uppgradera till Pro',
+        popular: true,
+      },
+      {
+        name: 'Business',
+        price: '499 kr',
+        period: '/månad',
+        description: 'För etablerade bolag med större behov',
+        features: [
+          'Allt som ingår i Pro',
+          'Svensk moms (25%, 12%, 6%, 0%)',
+          'Stöd för flera valutor (SEK, EUR, USD)',
+          'Bankgiro & IBAN-fält',
+          'Dedikerad kontakperson',
+        ],
+        cta: 'Kontakta oss',
+        popular: false,
+      },
     ],
-    cta: 'Contact Sales',
-    popular: false,
   },
-];
+  ku: {
+    title: 'نرخی سادە و ڕوون',
+    subtitle: 'ئەو پلانە هەڵبژێرە کە لەگەڵ کارەکەت دەگونجێت. هەرکاتێک بتەوێت دەتوانیت پلانی کارەکەت بگۆڕیت.',
+    plans: [
+      {
+        name: 'بێبەرامبەر',
+        price: '$0',
+        description: 'گونجاوە بۆ دەستپێکردن',
+        features: [
+          '٢ پسوولە لە مانگێکدا',
+          '٢ شێوازی پسوولە',
+          'دەرکردنی PDF',
+          'پشتیوانی ئیمەیڵ',
+        ],
+        cta: 'پلانی ئێستا',
+        popular: false,
+      },
+      {
+        name: 'پڕۆ (Pro)',
+        price: '$19',
+        period: '/مانگانە',
+        description: 'بۆ کار و کۆمپانیا گەشەسەندووەکان',
+        features: [
+          'پسوولەی بێسنوور',
+          '٥ شێوازی پرۆفیشناڵ',
+          'دانانی لۆگۆ',
+          'ناردن لە ڕێگەی ئیمەیڵ',
+          'هاوبەشکردن بە واتسئەپ',
+          'پشتیوانی خێرا',
+        ],
+        cta: 'نوێکردنەوە بۆ پڕۆ',
+        popular: true,
+      },
+      {
+        name: 'بزنس (Business)',
+        price: '$49',
+        period: '/مانگانە',
+        description: 'بۆ کۆمپانیا گەورەکان بە پێداویستی تایبەت',
+        features: [
+          'هەموو تایبەتمەندییەکانی پڕۆ',
+          'پشتیوانی چەندین دراو',
+          'تیمی کار و بەڕێوەبردن',
+          'بەڕێوەبەری تایبەت بۆ هەژمارەکەت',
+        ],
+        cta: 'پەیوەندی بە بەشی فرۆشتن',
+        popular: false,
+      },
+    ],
+  },
+};
 
 export default function PricingPage() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
+  const { locale } = useLanguage();
 
-  const handleUpgrade = async (plan: string) => {
-    try {
-      const res = await fetch('/api/payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: plan.toLowerCase() }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        console.error('No checkout URL returned:', data);
-        alert('Failed to start checkout. Please try again.');
-      }
-    } catch (error) {
-      console.error('Upgrade error:', error);
-      alert('An error occurred. Please try again.');
-    }
-  };
-
-  if (status === 'loading') {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading pricing...</p>
-        </div>
-      </div>
-    );
-  }
+  const activeLocale = (locale && PRICING_CONTENT[locale]) ? locale : 'en';
+  const currentContent = PRICING_CONTENT[activeLocale];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Simple, Transparent Pricing
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <LocaleHeader />
+      <main className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto" dir={activeLocale === 'ar' || activeLocale === 'ku' ? 'rtl' : 'ltr'}>
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">
+            {currentContent.title}
           </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Choose the plan that works best for your business. Upgrade or downgrade anytime.
+          <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
+            {currentContent.subtitle}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {plans.map((plan) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+          {currentContent.plans.map((plan) => (
             <div
               key={plan.name}
-              className={`bg-white rounded-2xl shadow-lg overflow-hidden border-2 transition-all hover:shadow-xl ${
-                plan.popular ? 'border-blue-500 scale-105' : 'border-transparent'
+              className={`flex flex-col justify-between rounded-2xl border p-8 shadow-sm transition relative ${
+                plan.popular
+                  ? 'border-blue-600 ring-2 ring-blue-600 bg-white dark:bg-slate-800'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
               }`}
             >
               {plan.popular && (
-                <div className="bg-blue-500 text-white text-center text-sm font-medium py-1">
-                  Most Popular
-                </div>
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm">
+                  {activeLocale === 'ar' ? 'الأكثر طلباً' : activeLocale === 'sv' ? 'Mest populär' : activeLocale === 'ku' ? 'زۆرترین داواکاری' : 'Most Popular'}
+                </span>
               )}
-              <div className="p-6">
-                <h3 className="text-2xl font-bold text-gray-900">{plan.name}</h3>
-                <p className="text-gray-500 text-sm mt-1">{plan.description}</p>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
+
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
+                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 min-h-[40px]">
+                  {plan.description}
+                </p>
+
+                <div className="mt-6 flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    {plan.price}
+                  </span>
                   {plan.period && (
-                    <span className="text-gray-500 text-sm ml-1">{plan.period}</span>
+                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      {plan.period}
+                    </span>
                   )}
                 </div>
+
                 <ul className="mt-6 space-y-3">
                   {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start">
-                      <CheckIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-600 text-sm">{feature}</span>
+                    <li key={feature} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
+                      <CheckIcon className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                      <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-8">
-                  {session ? (
-                    plan.name === 'Free' ? (
-                      <button
-                        disabled
-                        className="w-full py-2 px-4 bg-gray-200 text-gray-500 rounded-lg cursor-not-allowed"
-                      >
-                        Current Plan
-                      </button>
-                    ) : plan.name === 'Business' ? (
-                      <a
-                        href="mailto:sales@fatura.one"
-                        className="w-full block text-center py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-                      >
-                        Contact Sales
-                      </a>
-                    ) : (
-                      <button
-                        onClick={() => handleUpgrade('pro')}
-                        className="w-full py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                      >
-                        {plan.cta}
-                      </button>
-                    )
-                  ) : (
-                    <Link
-                      href="/auth/signin"
-                      className="w-full block text-center py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                    >
-                      Sign In to Upgrade
-                    </Link>
-                  )}
-                </div>
+              </div>
+
+              <div className="mt-8 pt-4">
+                <Link
+                  href={session ? `/${activeLocale}/invoices` : `/${activeLocale}/register`}
+                  className={`w-full block text-center py-2.5 px-4 rounded-lg text-sm font-semibold transition ${
+                    plan.popular
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
+                  }`}
+                >
+                  {plan.cta}
+                </Link>
               </div>
             </div>
           ))}
         </div>
-
-        <div className="text-center mt-12 text-sm text-gray-500">
-          <p>All plans include secure payments, mobile-responsive invoices, and 24/7 support.</p>
-          <p className="mt-1">
-            Need a custom plan? <a href="mailto:support@fatura.one" className="text-blue-600 hover:underline">Contact us</a>
-          </p>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }

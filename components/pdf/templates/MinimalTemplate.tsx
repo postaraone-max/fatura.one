@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   table: {
-    display: 'table',
     width: 'auto',
     marginBottom: 20,
   },

@@ -8,7 +8,7 @@ export const invoiceSchema = z.object({
   customerEmail: z.string().email().optional(),
   customerPhone: z.string().optional(),
   customerAddress: z.string().optional(),
-  taxId: z.string().optional(),
+  vatNumber: z.string().optional(),
   items: z.array(
     z.object({
       description: z.string().min(1),
@@ -35,7 +35,7 @@ export const defaultInvoiceValues = {
   customerEmail: '',
   customerPhone: '',
   customerAddress: '',
-  taxId: '',
+  vatNumber: '',
   items: [{ description: 'Item 1', quantity: 1, price: 10 }],
   currency: 'SEK',
   bankName: '',

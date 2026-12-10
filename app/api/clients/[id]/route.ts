@@ -16,7 +16,7 @@ export async function PUT(
 
     const { id } = await params;
     const body = await req.json();
-    const { name, email, phone, address, taxId } = body;
+    const { name, email, phone, address, vatNumber } = body;
 
     if (!name?.trim()) {
       return NextResponse.json(
@@ -43,7 +43,7 @@ export async function PUT(
         email: email?.trim() || null,
         phone: phone?.trim() || null,
         address: address?.trim() || null,
-        taxId: taxId?.trim() || null,
+        vatNumber: vatNumber?.trim() || null,
       },
     });
 

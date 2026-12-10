@@ -17,7 +17,6 @@ export type Invoice = {
   total: number;
   currency: string;
   status: string;
-  paymentStatus: string;
   bankName: string;
   accountName: string;
   accountNumber: string;

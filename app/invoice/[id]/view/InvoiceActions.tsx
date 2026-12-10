@@ -11,7 +11,7 @@ interface InvoiceActionsProps {
   customerEmail?: string | null;
   total: number;
   currency: string;
-  status?: string | null;  // ← This must exist
+  status?: string | null;
 }
 
 export default function InvoiceActions({
@@ -21,7 +21,7 @@ export default function InvoiceActions({
   customerEmail,
   total,
   currency,
-  status,  // ← This must exist
+  status,
 }: InvoiceActionsProps) {
   const [isPaying, setIsPaying] = useState(false);
 
@@ -63,15 +63,15 @@ export default function InvoiceActions({
       });
 
       const data = await response.json();
-      
+
       if (response.ok) {
-        alert('✅ Email sent successfully with PDF attachment!');
+        alert('Email sent successfully with PDF attachment!');
       } else {
-        alert(`❌ Failed to send email: ${data.error || 'Unknown error'}`);
+        alert(`Failed to send email: ${data.error || 'Unknown error'}`);
       }
     } catch (error) {
       console.error('Email error:', error);
-      alert('❌ Failed to send email. Please try again.');
+      alert('Failed to send email. Please try again.');
     }
   };
 
@@ -80,7 +80,7 @@ export default function InvoiceActions({
     try {
       const response = await fetch(`/api/invoices/${invoiceId}/payment-link`);
       const data = await response.json();
-      
+
       if (data.url) {
         window.open(data.url, '_blank');
       } else {
@@ -96,47 +96,51 @@ export default function InvoiceActions({
 
   return (
     <div className="flex flex-wrap gap-3">
-      <DownloadPDFButton 
-        invoiceId={invoiceId} 
-        invoiceNumber={invoiceNumber} 
+      <DownloadPDFButton
+        invoiceId={invoiceId}
+        invoiceNumber={invoiceNumber}
       />
-      
+
       <button
+        type="button"
         onClick={handlePrint}
         className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
       >
-        🖨️ Print / PDF
+        Print / PDF
       </button>
-      
+
       <button
+        type="button"
         onClick={handleWhatsApp}
         className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
       >
-        💬 WhatsApp
+        WhatsApp
       </button>
-      
+
       <button
+        type="button"
         onClick={handleEmail}
         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
       >
-        ✉️ Email
+        Email
       </button>
-      
+
       {status !== 'PAID' && (
         <button
+          type="button"
           onClick={handlePayNow}
           disabled={isPaying}
           className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
         >
-          {isPaying ? '⏳ Processing...' : '💳 Pay Now'}
+          {isPaying ? 'Processing...' : 'Pay Now'}
         </button>
       )}
-      
+
       <Link
-        href={`/invoice/${invoiceId}/edit`}
+        href={`/invoice/edit/${invoiceId}`}
         className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
       >
-        ✏️ Edit
+        Edit
       </Link>
     </div>
   );

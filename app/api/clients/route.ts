@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, email, phone, address, taxId } = body;
+    const { name, email, phone, address, vatNumber } = body;
 
     if (!name?.trim()) {
       return NextResponse.json(
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         email: email?.trim() || null,
         phone: phone?.trim() || null,
         address: address?.trim() || null,
-        taxId: taxId?.trim() || null,
+        vatNumber: vatNumber?.trim() || null,
       },
     });
 
