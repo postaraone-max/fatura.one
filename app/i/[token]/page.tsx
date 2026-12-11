@@ -104,6 +104,104 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
           <span>{updated.total.toFixed(2)} {updated.currency}</span>
         </div>
       </div>
+      <div
+        data-testid="payment-qr-section"
+        className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              Payment Details
+            </p>
+            {(() => {
+              const inv = updated as Record<string, unknown>;
+              const beneficiary =
+                typeof inv.bankAccountName === "string" && inv.bankAccountName.trim()
+                  ? inv.bankAccountName.trim()
+                  : typeof inv.senderName === "string" && inv.senderName.trim()
+                  ? inv.senderName.trim()
+                  : "";
+              const bankName =
+                typeof inv.bankName === "string" && inv.bankName.trim()
+                  ? inv.bankName.trim()
+                  : "";
+              const account =
+                typeof inv.bankAccount === "string" && inv.bankAccount.trim()
+                  ? inv.bankAccount.trim()
+                  : typeof inv.iban === "string" && inv.iban.trim()
+                  ? inv.iban.trim()
+                  : typeof inv.bankgiro === "string" && inv.bankgiro.trim()
+                  ? inv.bankgiro.trim()
+                  : typeof inv.plusgiro === "string" && inv.plusgiro.trim()
+                  ? inv.plusgiro.trim()
+                  : "";
+              const swish =
+                typeof inv.swishNumber === "string" && inv.swishNumber.trim()
+                  ? inv.swishNumber.trim()
+                  : typeof inv.swish === "string" && inv.swish.trim()
+                  ? inv.swish.trim()
+                  : "";
+              const reference =
+                typeof inv.invoiceNumber === "string" && inv.invoiceNumber.trim()
+                  ? inv.invoiceNumber.trim()
+                  : typeof inv.id === "string" && inv.id.trim()
+                  ? inv.id.trim()
+                  : "";
+
+              return (
+                <div className="space-y-0.5 text-neutral-800">
+                  {beneficiary && <p><span className="text-neutral-500">Beneficiary:</span> {beneficiary}</p>}
+                  {bankName && <p><span className="text-neutral-500">Bank:</span> {bankName}</p>}
+                  {account && <p><span className="text-neutral-500">Account / Giro / IBAN:</span> <span className="font-mono">{account}</span></p>}
+                  {swish && <p><span className="text-neutral-500">Swish:</span> <span className="font-mono">{swish}</span></p>}
+                  {reference && <p><span className="text-neutral-500">Reference:</span> <span className="font-mono">{reference}</span></p>}
+                  {!beneficiary && !bankName && !account && !swish && (
+                    <p className="text-neutral-600">
+                      Amount due: <span className="font-semibold">{updated.total.toFixed(2)} {updated.currency}</span>
+                      {reference ? ` (Ref: ${reference})` : ""}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+
+          <div className="flex flex-col items-center rounded-lg border border-neutral-200 bg-white p-2.5">
+            {(() => {
+              const inv = updated as Record<string, unknown>;
+              const ref =
+                typeof inv.invoiceNumber === "string" && inv.invoiceNumber.trim()
+                  ? inv.invoiceNumber.trim()
+                  : typeof inv.id === "string" && inv.id.trim()
+                  ? inv.id.trim()
+                  : "INVOICE";
+              const acct =
+                typeof inv.bankAccount === "string" && inv.bankAccount.trim()
+                  ? inv.bankAccount.trim()
+                  : typeof inv.swishNumber === "string" && inv.swishNumber.trim()
+                  ? inv.swishNumber.trim()
+                  : "";
+              const payload = encodeURIComponent(
+                `Invoice:${ref}|Amount:${updated.total.toFixed(2)} ${updated.currency}${acct ? `|PayTo:${acct}` : ""}`
+              );
+              const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${payload}`;
+
+              return (
+                <>
+                  <img
+                    src={qrUrl}
+                    alt={`Payment QR code for ${ref}`}
+                    width={128}
+                    height={128}
+                    className="h-32 w-32 object-contain"
+                  />
+                  <span className="mt-1 text-[11px] text-neutral-500">Scan to view payment data</span>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
