@@ -30,10 +30,19 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
   const subtotal = updated.items.reduce((sum, item) => sum + item.quantity * item.price, 0);
   const taxAmount = Math.max(0, updated.total - subtotal);
   const issuedDateLabel = new Date(updated.createdAt).toLocaleDateString('en-CA');
+  const dueDateLabel = updated.dueDate
+    ? new Date(updated.dueDate).toLocaleDateString('en-CA')
+    : null;
+  const isOverdue = Boolean(
+    updated.dueDate &&
+      updated.status.toLowerCase() !== 'paid' &&
+      new Date(updated.dueDate).getTime() < Date.now()
+  );
 
   const shareUrl = `https://www.fatura.one/i/${encodeURIComponent(token)}`;
+  const duePart = dueDateLabel ? ` - Due: ${dueDateLabel}` : '';
   const whatsappText = encodeURIComponent(
-    `Invoice #${updated.invoiceNumber} (${updated.total.toFixed(2)} ${updated.currency}) - Issued: ${issuedDateLabel}\n${shareUrl}`
+    `Invoice #${updated.invoiceNumber} (${updated.total.toFixed(2)} ${updated.currency})${duePart}\n${shareUrl}`
   );
   const whatsappHref = `https://wa.me/?text=${whatsappText}`;
 
@@ -44,10 +53,19 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
           <h1 className="text-2xl font-bold">Invoice #{updated.invoiceNumber}</h1>
           <p className="text-sm text-neutral-600 mt-1">Billed to: {updated.customerName}</p>
           <p className="text-sm text-neutral-600">Issued: {issuedDateLabel}</p>
+          {dueDateLabel && (
+            <p className={`text-sm ${isOverdue ? 'text-red-600 font-medium' : 'text-neutral-600'}`}>
+              Due date: {dueDateLabel}{isOverdue ? ' (Overdue)' : ''}
+            </p>
+          )}
         </div>
         <div className="flex flex-col items-end gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded bg-neutral-100">
-            {updated.status}
+          <span
+            className={`text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded ${
+              isOverdue ? 'bg-red-100 text-red-800' : 'bg-neutral-100'
+            }`}
+          >
+            {isOverdue ? 'OVERDUE' : updated.status}
           </span>
           <div className="flex items-center gap-2 print:hidden">
             <PrintButton />
