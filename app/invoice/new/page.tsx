@@ -1,4 +1,6 @@
 'use client';
+import { useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import Link from "next/link";
 import { useState } from 'react';
 import { useI18n } from '@/lib/i18n/provider';
@@ -10,6 +12,14 @@ import { useRouter } from 'next/navigation';
 export default function InvoiceNew() {
   const { t } = useI18n();
   const router = useRouter();
+
+  const { status } = useSession();
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.replace('/login?callbackUrl=' + encodeURIComponent('/invoice/new'));
+    }
+  }, [status, router]);
   const [step, setStep] = useState(1);
   const [dueDate, setDueDate] = useState<string>('');
   const [selectedType, setSelectedType] = useState('invoice');
@@ -74,7 +84,6 @@ export default function InvoiceNew() {
         throw new Error(error);
       }
 
-      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
       router.push('/invoices');
     } catch (error) {
       console.error('Error creating invoice:', error);
@@ -102,13 +111,20 @@ export default function InvoiceNew() {
         throw new Error(error);
       }
 
-      alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
       router.push('/invoices');
     } catch (error) {
       console.error('Error sending invoice:', error);
       alert(t('failedCreateInvoice', 'Failed to create invoice. Please try again.'));
     }
   };
+
+  if (status === 'loading') {
+    return <div className="max-w-4xl mx-auto p-6 text-sm text-slate-600">Checking session...</div>;
+  }
+
+  if (status !== 'authenticated') {
+    return null;
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-6">
