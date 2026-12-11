@@ -29,15 +29,13 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
 
   const subtotal = updated.items.reduce((sum, item) => sum + item.quantity * item.price, 0);
   const taxAmount = Math.max(0, updated.total - subtotal);
-  const dueDateLabel = updated.dueDate
-    ? new Date(updated.dueDate).toLocaleDateString('en-CA')
-    : 'Not specified';
+  const issuedDateLabel = new Date(updated.createdAt).toLocaleDateString('en-CA');
 
-  const shareUrl = https://www.fatura.one/i/;
+  const shareUrl = `https://www.fatura.one/i/${encodeURIComponent(token)}`;
   const whatsappText = encodeURIComponent(
-    Invoice # ( ) - Due: \n
+    `Invoice #${updated.invoiceNumber} (${updated.total.toFixed(2)} ${updated.currency}) - Issued: ${issuedDateLabel}\n${shareUrl}`
   );
-  const whatsappHref = https://wa.me/?text=;
+  const whatsappHref = `https://wa.me/?text=${whatsappText}`;
 
   return (
     <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-6 print:p-0">
@@ -45,7 +43,7 @@ export default async function PublicInvoicePage({ params }: { params: Promise<{ 
         <div>
           <h1 className="text-2xl font-bold">Invoice #{updated.invoiceNumber}</h1>
           <p className="text-sm text-neutral-600 mt-1">Billed to: {updated.customerName}</p>
-          <p className="text-sm text-neutral-600">Due date: {dueDateLabel}</p>
+          <p className="text-sm text-neutral-600">Issued: {issuedDateLabel}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide px-2.5 py-1 rounded bg-neutral-100">
