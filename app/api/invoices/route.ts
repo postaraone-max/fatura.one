@@ -38,6 +38,14 @@ export async function GET(req: NextRequest) {
 
 // ✅ POST: Create a new invoice
 export async function POST(req: NextRequest) {
+function parseDueDate(raw: unknown): Date | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T23:59:59.999Z` : trimmed;
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
   try {
     const session = await getServerSession(authOptions);
     
@@ -46,6 +54,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+  const dueDate = parseDueDate(body?.dueDate);
     
     // Generate invoice number
     const date = new Date();

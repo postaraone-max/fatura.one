@@ -11,6 +11,7 @@ export default function InvoiceNew() {
   const { t } = useI18n();
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const [dueDate, setDueDate] = useState<string>('');
   const [selectedType, setSelectedType] = useState('invoice');
   const [formData, setFormData] = useState({
     senderName: '',
