@@ -9,13 +9,14 @@ export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     
-    if (!session?.user) {
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!session?.user || !userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const invoices = await prisma.invoice.findMany({
       where: {
-        userId: session.user.id,
+        userId,
       },
       orderBy: {
         createdAt: 'desc',
@@ -49,7 +50,8 @@ function parseDueDate(raw: unknown): Date | null {
   try {
     const session = await getServerSession(authOptions);
     
-    if (!session?.user) {
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!session?.user || !userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -93,7 +95,7 @@ function parseDueDate(raw: unknown): Date | null {
         currency: body.currency || 'SEK',
         total: total,
         status: 'DRAFT',
-        userId: session.user.id,
+        userId,
         items: {
           create: body.items?.filter((item: any) => item.description?.trim())?.map((item: any) => ({
             description: item.description,

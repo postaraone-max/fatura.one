@@ -1,12 +1,5 @@
-import NextAuth, { type NextAuthOptions } from "next-auth";
-import { credentialsProvider } from "../../../../src/lib/auth/credentialsProvider";
-
-export const authOptions: NextAuthOptions = {
-  providers: [credentialsProvider],
-  session: {
-    strategy: "jwt",
-  },
-};
+import NextAuth from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const handler = NextAuth(authOptions);
 

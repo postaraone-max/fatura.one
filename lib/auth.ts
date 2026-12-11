@@ -1,11 +1,9 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "./prisma";
 import bcrypt from "bcryptjs";
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
   providers: [
     CredentialsProvider({
       name: "credentials",
@@ -14,41 +12,56 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        const email = credentials?.email?.trim().toLowerCase();
+        const password = credentials?.password;
+        if (!email || !password) {
           return null;
         }
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        const user = await prisma.user.findFirst({
+          where: {
+            email: {
+              equals: email,
+              mode: "insensitive",
+            },
+          },
         });
         if (!user || !user.password) {
           return null;
         }
-        const isValid = await bcrypt.compare(credentials.password, user.password);
+        const isValid = await bcrypt.compare(password, user.password);
         if (!isValid) {
           return null;
         }
         return {
           id: user.id,
           email: user.email ?? "",
+          name: user.name ?? "",
           logoUrl: user.logoUrl,
         };
       },
     }),
   ],
   callbacks: {
-    async session({ session, token }) {
-      if (session.user) {
-        (session.user as any).id = token.id as string;
-        (session.user as any).logoUrl = token.logoUrl as string;
-      }
-      return session;
-    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.logoUrl = (user as any).logoUrl;
+        token.email = user.email ?? "";
+        token.name = user.name ?? "";
+        token.logoUrl = (user as { logoUrl?: string | null }).logoUrl ?? null;
+      }
+      if (!token.id && token.sub) {
+        token.id = token.sub;
       }
       return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        const resolvedId = (token.id as string) || (token.sub as string) || "";
+        (session.user as { id?: string }).id = resolvedId;
+        (session.user as { logoUrl?: string | null }).logoUrl =
+          (token.logoUrl as string | null) ?? null;
+      }
+      return session;
     },
   },
   session: {
@@ -56,7 +69,7 @@ export const authOptions: NextAuthOptions = {
   },
   secret: process.env.NEXTAUTH_SECRET,
   pages: {
-    signIn: "/auth/signin",
+    signIn: "/login",
   },
 };
 
