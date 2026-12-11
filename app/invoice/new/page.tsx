@@ -60,6 +60,7 @@ export default function InvoiceNew() {
         ...formData,
         type: selectedType,
         total: computeGrossTotal(),
+        dueDate: dueDate || null,
       };
 
       const response = await fetch('/api/invoices/create', {
@@ -87,6 +88,7 @@ export default function InvoiceNew() {
         ...formData,
         type: selectedType,
         total: computeGrossTotal(),
+        dueDate: dueDate || null,
       };
 
       const response = await fetch('/api/invoices/create', {

@@ -80,6 +80,7 @@ function parseDueDate(raw: unknown): Date | null {
     // Create invoice with items
     const invoice = await prisma.invoice.create({
       data: {
+        dueDate,
         invoiceNumber,
         publicToken: randomBytes(16).toString('hex'),
         customerName: body.customerName || 'Guest',
