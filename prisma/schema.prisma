@@ -52,7 +52,7 @@ model Client {
 model Invoice {
   id              String        @id @default(cuid())
   invoiceNumber   String        @unique
-  publicToken     String?       @unique
+  publicToken     String?       @unique @default(uuid())
   userId          String
   clientId        String?
   customerName    String
