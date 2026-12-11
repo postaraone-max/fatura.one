@@ -1,12 +1,17 @@
-﻿'use client';
+'use client';
 
+import { useState } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CheckIcon } from '@heroicons/react/24/outline';
 import { useLanguage } from '@/context/LanguageContext';
 import LocaleHeader from '@/components/LocaleHeader';
 
+type PlanKey = 'free' | 'pro' | 'business';
+
 interface PlanContent {
+  key: PlanKey;
   name: string;
   price: string;
   period?: string;
@@ -22,6 +27,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
     subtitle: 'Choose the plan that fits your business needs. Upgrade or downgrade anytime.',
     plans: [
       {
+        key: 'free',
         name: 'Free',
         price: '$0',
         description: 'Perfect for getting started',
@@ -35,6 +41,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: false,
       },
       {
+        key: 'pro',
         name: 'Pro',
         price: '$19',
         period: '/month',
@@ -52,6 +59,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: true,
       },
       {
+        key: 'business',
         name: 'Business',
         price: '$49',
         period: '/month',
@@ -63,7 +71,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
           'Team members & roles',
           'Dedicated account manager',
         ],
-        cta: 'Contact Sales',
+        cta: 'Upgrade to Business',
         popular: false,
       },
     ],
@@ -73,6 +81,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
     subtitle: 'اختر الخطة التي تناسب احتياجات عملك. يمكنك الترقية أو التخفيض في أي وقت.',
     plans: [
       {
+        key: 'free',
         name: 'المجانية',
         price: '0$',
         description: 'مثالية للبدء واستكشاف المنصة',
@@ -86,6 +95,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: false,
       },
       {
+        key: 'pro',
         name: 'المحترفة (Pro)',
         price: '19$',
         period: '/شهرياً',
@@ -103,6 +113,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: true,
       },
       {
+        key: 'business',
         name: 'الشركات (Business)',
         price: '49$',
         period: '/شهرياً',
@@ -114,7 +125,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
           'إدارة فريق العمل والأدوار',
           'مدير حساب مخصص',
         ],
-        cta: 'تواصل مع المبيعات',
+        cta: 'الترقية إلى Business',
         popular: false,
       },
     ],
@@ -124,6 +135,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
     subtitle: 'Välj den plan som passar ditt företag bäst. Uppgradera eller ändra när du vill.',
     plans: [
       {
+        key: 'free',
         name: 'Gratis',
         price: '0 kr',
         description: 'Perfekt för att komma igång',
@@ -137,6 +149,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: false,
       },
       {
+        key: 'pro',
         name: 'Pro',
         price: '199 kr',
         period: '/månad',
@@ -154,6 +167,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: true,
       },
       {
+        key: 'business',
         name: 'Business',
         price: '499 kr',
         period: '/månad',
@@ -165,7 +179,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
           'Bankgiro & IBAN-fält',
           'Dedikerad kontakperson',
         ],
-        cta: 'Kontakta oss',
+        cta: 'Uppgradera till Business',
         popular: false,
       },
     ],
@@ -175,6 +189,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
     subtitle: 'ئەو پلانە هەڵبژێرە کە لەگەڵ کارەکەت دەگونجێت. هەرکاتێک بتەوێت دەتوانیت پلانی کارەکەت بگۆڕیت.',
     plans: [
       {
+        key: 'free',
         name: 'بێبەرامبەر',
         price: '$0',
         description: 'گونجاوە بۆ دەستپێکردن',
@@ -188,6 +203,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: false,
       },
       {
+        key: 'pro',
         name: 'پڕۆ (Pro)',
         price: '$19',
         period: '/مانگانە',
@@ -204,6 +220,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
         popular: true,
       },
       {
+        key: 'business',
         name: 'بزنس (Business)',
         price: '$49',
         period: '/مانگانە',
@@ -214,7 +231,7 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
           'تیمی کار و بەڕێوەبردن',
           'بەڕێوەبەری تایبەت بۆ هەژمارەکەت',
         ],
-        cta: 'پەیوەندی بە بەشی فرۆشتن',
+        cta: 'نوێکردنەوە بۆ بزنس',
         popular: false,
       },
     ],
@@ -222,11 +239,48 @@ const PRICING_CONTENT: Record<string, { title: string; subtitle: string; plans: 
 };
 
 export default function PricingPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const { locale } = useLanguage();
+  const [loadingPlan, setLoadingPlan] = useState<PlanKey | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const activeLocale = (locale && PRICING_CONTENT[locale]) ? locale : 'en';
   const currentContent = PRICING_CONTENT[activeLocale];
+
+  const handleCheckout = async (planKey: PlanKey) => {
+    setErrorMsg(null);
+
+    if (planKey === 'free') {
+      router.push(session ? '/invoices' : '/register');
+      return;
+    }
+
+    if (status !== 'authenticated' || !session?.user) {
+      router.push(`/login?callbackUrl=${encodeURIComponent('/pricing')}`);
+      return;
+    }
+
+    try {
+      setLoadingPlan(planKey);
+      const res = await fetch('/api/payment/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: planKey }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        throw new Error(data?.error || 'Could not start Stripe checkout');
+      }
+
+      window.location.href = data.url;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Checkout failed';
+      setErrorMsg(msg);
+      setLoadingPlan(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -239,65 +293,84 @@ export default function PricingPage() {
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
             {currentContent.subtitle}
           </p>
+          {errorMsg && (
+            <p className="mt-4 inline-block rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              {errorMsg}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-          {currentContent.plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={`flex flex-col justify-between rounded-2xl border p-8 shadow-sm transition relative ${
-                plan.popular
-                  ? 'border-blue-600 ring-2 ring-blue-600 bg-white dark:bg-slate-800'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
-              }`}
-            >
-              {plan.popular && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm">
-                  {activeLocale === 'ar' ? 'الأكثر طلباً' : activeLocale === 'sv' ? 'Mest populär' : activeLocale === 'ku' ? 'زۆرترین داواکاری' : 'Most Popular'}
-                </span>
-              )}
-
-              <div>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 min-h-[40px]">
-                  {plan.description}
-                </p>
-
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                    {plan.price}
+          {currentContent.plans.map((plan) => {
+            const isBusy = loadingPlan === plan.key;
+            return (
+              <div
+                key={plan.name}
+                className={`flex flex-col justify-between rounded-2xl border p-8 shadow-sm transition relative ${
+                  plan.popular
+                    ? 'border-blue-600 ring-2 ring-blue-600 bg-white dark:bg-slate-800'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
+                }`}
+              >
+                {plan.popular && (
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm">
+                    {activeLocale === 'ar' ? 'الأكثر طلباً' : activeLocale === 'sv' ? 'Mest populär' : activeLocale === 'ku' ? 'زۆرترین داواکاری' : 'Most Popular'}
                   </span>
-                  {plan.period && (
-                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                      {plan.period}
+                )}
+
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h2>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 min-h-[40px]">
+                    {plan.description}
+                  </p>
+
+                  <div className="mt-6 flex items-baseline gap-1">
+                    <span className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                      {plan.price}
                     </span>
-                  )}
+                    {plan.period && (
+                      <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                        {plan.period}
+                      </span>
+                    )}
+                  </div>
+
+                  <ul className="mt-6 space-y-3">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
+                        <CheckIcon className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <ul className="mt-6 space-y-3">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
-                      <CheckIcon className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-8 pt-4">
+                  {plan.key === 'free' ? (
+                    <Link
+                      href={session ? '/invoices' : '/register'}
+                      className="w-full block text-center py-2.5 px-4 rounded-lg text-sm font-semibold transition bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100"
+                    >
+                      {plan.cta}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={loadingPlan !== null}
+                      onClick={() => handleCheckout(plan.key)}
+                      className={`w-full block text-center py-2.5 px-4 rounded-lg text-sm font-semibold transition disabled:opacity-60 ${
+                        plan.popular
+                          ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                          : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
+                      }`}
+                    >
+                      {isBusy ? 'Redirecting to Stripe...' : plan.cta}
+                    </button>
+                  )}
+                </div>
               </div>
-
-              <div className="mt-8 pt-4">
-                <Link
-                  href={session ? `/${activeLocale}/invoices` : `/${activeLocale}/register`}
-                  className={`w-full block text-center py-2.5 px-4 rounded-lg text-sm font-semibold transition ${
-                    plan.popular
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </main>
     </div>
