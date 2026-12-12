@@ -11,7 +11,8 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session?.user) {
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (!session?.user || !userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -21,17 +22,23 @@ export async function GET(req: NextRequest) {
     }
 
     const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
-    
+
+    if (checkoutSession.metadata?.userId && checkoutSession.metadata.userId !== userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     if (checkoutSession.payment_status !== "paid") {
       return NextResponse.json({ success: false });
     }
 
-    const plan = checkoutSession.metadata?.plan || "pro";
+    const plan = (checkoutSession.metadata?.plan || "pro").toLowerCase();
     await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: userId },
       data: {
-        plan: plan,
-        stripeSubscriptionId: checkoutSession.subscription as string,
+        plan,
+        subscriptionStatus: "active",
+        stripeCustomerId: (checkoutSession.customer as string) || undefined,
+        stripeSubscriptionId: (checkoutSession.subscription as string) || undefined,
         subscriptionEnds: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       },
     });
