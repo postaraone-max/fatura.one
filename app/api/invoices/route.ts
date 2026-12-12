@@ -54,6 +54,39 @@ function parseDueDate(raw: unknown): Date | null {
     if (!session?.user || !userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const account = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { plan: true, subscriptionStatus: true },
+    });
+
+    const normalizedPlan = (account?.plan || "free").toLowerCase();
+    const isPaidActive =
+      account?.subscriptionStatus === "active" &&
+      (normalizedPlan === "pro" || normalizedPlan === "business");
+
+    if (!isPaidActive) {
+      const now = new Date();
+      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0));
+
+      const monthlyInvoiceCount = await prisma.invoice.count({
+        where: {
+          userId,
+          createdAt: { gte: monthStart },
+        },
+      });
+
+      if (monthlyInvoiceCount >= 2) {
+        return NextResponse.json(
+          {
+            error: "Free plan limit reached (2 invoices per month). Upgrade to Pro or Business for unlimited invoices.",
+            code: "MONTHLY_INVOICE_LIMIT_REACHED",
+            limit: 2,
+            used: monthlyInvoiceCount,
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     const body = await req.json();
   const dueDate = parseDueDate(body?.dueDate);
