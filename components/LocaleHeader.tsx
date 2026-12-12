@@ -136,7 +136,7 @@ export default function LocaleHeader() {
 
   const text = LABELS[activeLocale];
   const isLoggedIn = Boolean(user);
-  const displayName = user?.name || user?.email || '';
+  const rawDisplay = user?.name || user?.email || ''; const displayName = typeof rawDisplay === 'string' ? rawDisplay : '';
 
   const navLinks = [
     { href: `/${activeLocale}/invoice/new`, label: text?.createInvoice || "Create Invoice" },
