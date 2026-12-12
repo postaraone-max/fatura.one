@@ -41,6 +41,14 @@ export default function NewInvoicePage() {
     items: [{ description: '', quantity: 1, price: '' }] as InvoiceItem[],
   });
 
+  if (status !== 'authenticated') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
+        Loading...
+      </div>
+    );
+  }
+
   const addItem = () => {
     setFormData((prev) => ({
       ...prev,
