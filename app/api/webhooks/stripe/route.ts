@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { prisma } from '@/lib/prisma/client';
+import { prisma } from '@/lib/prisma';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
   apiVersion: '2025-10-29.clover',
@@ -10,6 +10,14 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
 export async function POST(req: NextRequest) {
   try {
+    if (!webhookSecret) {
+      console.error('STRIPE_WEBHOOK_SECRET is not configured');
+      return NextResponse.json(
+        { error: 'Webhook secret not configured' },
+        { status: 500 }
+      );
+    }
+
     const body = await req.text();
     const signature = req.headers.get('stripe-signature') || '';
 
@@ -27,33 +35,30 @@ export async function POST(req: NextRequest) {
 
     console.log('Webhook event received:', event.type);
 
-    // Handle subscription events (existing)
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
-      
-      // Check if this is a subscription payment
+
       if (session.metadata?.userId && session.metadata?.plan) {
         const userId = session.metadata.userId;
-        const plan = session.metadata.plan;
-        
+        const plan = session.metadata.plan.toLowerCase();
+
         await prisma.user.update({
           where: { id: userId },
           data: {
-            plan: plan,
+            plan,
             subscriptionStatus: 'active',
-            stripeCustomerId: session.customer as string,
-            stripeSubscriptionId: session.subscription as string,
+            stripeCustomerId: (session.customer as string) || undefined,
+            stripeSubscriptionId: (session.subscription as string) || undefined,
             subscriptionEnds: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
           },
         });
-        
-        console.log(`✅ User ${userId} upgraded to ${plan}`);
+
+        console.log(`User ${userId} upgraded to ${plan}`);
       }
-      
-      // NEW: Check if this is an invoice payment
+
       if (session.metadata?.invoiceId) {
         const invoiceId = session.metadata.invoiceId;
-        
+
         await prisma.invoice.update({
           where: { id: invoiceId },
           data: {
@@ -61,15 +66,48 @@ export async function POST(req: NextRequest) {
             paidAt: new Date(),
           },
         });
-        
-        console.log(`✅ Invoice ${invoiceId} marked as PAID`);
+
+        console.log(`Invoice ${invoiceId} marked as PAID`);
       }
     }
 
-    // Handle subscription cancellation
+    if (event.type === 'customer.subscription.updated') {
+      const subscription = event.data.object as Stripe.Subscription;
+      const isActive = subscription.status === 'active' || subscription.status === 'trialing';
+      const periodEndUnix = (subscription as unknown as { current_period_end?: number }).current_period_end;
+
+      await prisma.user.updateMany({
+        where: { stripeSubscriptionId: subscription.id },
+        data: {
+          subscriptionStatus: subscription.status,
+          ...(isActive ? {} : { plan: 'free' }),
+          ...(periodEndUnix ? { subscriptionEnds: new Date(periodEndUnix * 1000) } : {}),
+        },
+      });
+
+      console.log(`Subscription ${subscription.id} updated to ${subscription.status}`);
+    }
+
+    if (event.type === 'invoice.payment_failed') {
+      const stripeInvoice = event.data.object as Stripe.Invoice;
+      const subId = (stripeInvoice as unknown as { subscription?: string | null }).subscription;
+
+      if (subId) {
+        await prisma.user.updateMany({
+          where: { stripeSubscriptionId: subId },
+          data: {
+            subscriptionStatus: 'past_due',
+            plan: 'free',
+          },
+        });
+
+        console.log(`Subscription ${subId} marked past_due after payment failure`);
+      }
+    }
+
     if (event.type === 'customer.subscription.deleted') {
       const subscription = event.data.object as Stripe.Subscription;
-      
+
       await prisma.user.updateMany({
         where: { stripeSubscriptionId: subscription.id },
         data: {
@@ -77,8 +115,8 @@ export async function POST(req: NextRequest) {
           plan: 'free',
         },
       });
-      
-      console.log(`✅ Subscription ${subscription.id} canceled`);
+
+      console.log(`Subscription ${subscription.id} canceled`);
     }
 
     return NextResponse.json({ received: true });
