@@ -73,7 +73,7 @@ export default function LocaleHeader() {
   const pathname = usePathname();
   const { locale } = useLanguage();
   const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
-  const [storedLocale, setStoredLocale] = useState<SupportedLocale | null>(() => readSavedLocale());
+  const [storedLocale, setStoredLocale] = useState<SupportedLocale | null>(null);
 
   useEffect(() => {
     const savedLang = readSavedLocale();
