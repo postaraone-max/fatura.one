@@ -139,7 +139,7 @@ export default function LocaleHeader() {
   const displayName = user?.name || user?.email || '';
 
   const navLinks = [
-    { href: "/invoice/new", label: text?.createInvoice || "Create Invoice" },
+    { href: `/${activeLocale}/invoice/new`, label: text?.createInvoice || "Create Invoice" },
 
     { href: `/${activeLocale}`, label: text.home },
     { href: `/${activeLocale}/dashboard`, label: text.invoices },
