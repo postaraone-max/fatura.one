@@ -576,6 +576,14 @@ export default function NewInvoicePage() {
           >
             {t('create_invoice')}
           </button>
+          <a
+            href={actionBarWhatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition inline-flex items-center font-medium"
+          >
+            WhatsApp
+          </a>
         </div>
       </form>
 
