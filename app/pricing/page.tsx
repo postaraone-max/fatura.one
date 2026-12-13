@@ -1,229 +1,249 @@
 'use client';
 
-import React, { Suspense, useEffect, useState, useCallback } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import LocaleHeader from '@/components/LocaleHeader';
 import { useLanguage } from '@/context/LanguageContext';
 
-type PlanKey = 'free' | 'pro' | 'business';
 type LocaleKey = 'en' | 'sv' | 'ar' | 'ku';
+type PlanKey = 'starter' | 'pro' | 'business';
+
+interface PlanCardItem {
+  key: PlanKey;
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  features: string[];
+  cta: string;
+  paidPlan?: 'pro' | 'business';
+  highlighted?: boolean;
+}
+
+interface LocalePricingContent {
+  title: string;
+  subtitle: string;
+  plans: PlanCardItem[];
+}
 
 function toSafeText(value: unknown, fallback = ''): string {
-  if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (value && typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    if (typeof record.message === 'string') return record.message;
-    if (typeof record.name === 'string') return record.name;
-    try {
-      return JSON.stringify(value);
-    } catch {
-      return fallback;
-    }
-  }
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   return fallback;
 }
 
-const CONTENT: Record<
-  LocaleKey,
-  {
-    title: string;
-    subtitle: string;
-    redirecting: string;
-    rtl: boolean;
-    plans: Array<{
-      key: PlanKey;
-      name: string;
-      price: string;
-      period: string;
-      description: string;
-      features: string[];
-      cta: string;
-      highlight?: boolean;
-    }>;
-  }
-> = {
+const CONTENT: Record<LocaleKey, LocalePricingContent> = {
   en: {
-    title: 'Simple, transparent pricing',
-    subtitle: 'Start free with 2 invoices per month, or upgrade anytime for unlimited invoicing.',
-    redirecting: 'Redirecting to checkout...',
-    rtl: false,
+    title: 'Simple, Transparent Pricing',
+    subtitle: 'Start free and upgrade when your invoicing volume grows.',
     plans: [
       {
-        key: 'free',
-        name: 'Free',
-        price: '$0',
-        period: '/month',
-        description: 'For freelancers getting started.',
-        features: ['Up to 2 invoices per month', 'PDF export & public share links', '4 languages (EN, SV, AR, KU)'],
+        key: 'starter',
+        name: 'Starter',
+        price: '0 kr',
+        period: '/ month',
+        description: 'Essential PDF invoicing with offline support.',
+        features: ['Create and download PDF invoices', 'Multilingual support', 'QR payment codes'],
         cta: 'Start Free',
       },
       {
         key: 'pro',
         name: 'Pro',
-        price: '$9',
-        period: '/month',
-        description: 'For active freelancers and consultants.',
-        features: ['Unlimited invoices', 'QR payment codes & overdue tracking', 'WhatsApp & direct link sharing'],
+        price: '99 kr',
+        period: '/ month',
+        description: 'For freelancers and growing businesses.',
+        features: ['Everything in Starter', 'Unlimited invoices and clients', 'Overdue tracking and reminders'],
         cta: 'Upgrade to Pro',
-        highlight: true,
+        paidPlan: 'pro',
+        highlighted: true,
       },
       {
         key: 'business',
         name: 'Business',
-        price: '$29',
-        period: '/month',
-        description: 'For growing businesses and teams.',
-        features: ['Everything in Pro', 'Priority support', 'Multi-currency & custom branding'],
+        price: '249 kr',
+        period: '/ month',
+        description: 'For teams needing custom branding and priority support.',
+        features: ['Everything in Pro', 'Priority support', 'Custom branding and templates'],
         cta: 'Upgrade to Business',
+        paidPlan: 'business',
       },
     ],
   },
   sv: {
-    title: 'Enkla och tydliga priser',
-    subtitle: 'Börja gratis med 2 fakturor per månad, eller uppgradera för obegränsad fakturering.',
-    redirecting: 'Omdirigerar till betalning...',
-    rtl: false,
+    title: 'Enkel och tydlig prissättning',
+    subtitle: 'Börja gratis och uppgradera när behovet växer.',
     plans: [
       {
-        key: 'free',
-        name: 'Gratis',
+        key: 'starter',
+        name: 'Start',
         price: '0 kr',
-        period: '/mån',
-        description: 'För frilansare som vill komma igång.',
-        features: ['Upp till 2 fakturor per månad', 'PDF-export & delbara länkar', '4 språk (EN, SV, AR, KU)'],
+        period: '/ månad',
+        description: 'Grundläggande PDF-fakturering med offlinestöd.',
+        features: ['Skapa och ladda ner PDF-fakturor', 'Flerspråkigt stöd', 'QR-betalkoder'],
         cta: 'Börja gratis',
       },
       {
         key: 'pro',
         name: 'Pro',
         price: '99 kr',
-        period: '/mån',
-        description: 'För aktiva frilansare och konsulter.',
-        features: ['Obegränsat antal fakturor', 'QR-betalkoder & förfallospårning', 'Delning via WhatsApp & direktlänk'],
+        period: '/ månad',
+        description: 'För frilansare och växande företag.',
+        features: ['Allt i Start', 'Obegränsat antal fakturor och kunder', 'Påminnelser och förfallokoll'],
         cta: 'Uppgradera till Pro',
-        highlight: true,
+        paidPlan: 'pro',
+        highlighted: true,
       },
       {
         key: 'business',
         name: 'Företag',
-        price: '299 kr',
-        period: '/mån',
-        description: 'För växande företag och team.',
-        features: ['Allt i Pro', 'Prioriterad support', 'Flera valutor & egen profil'],
+        price: '249 kr',
+        period: '/ månad',
+        description: 'För team som behöver egen profil och prioriterad support.',
+        features: ['Allt i Pro', 'Prioriterad support', 'Egen varumärkesprofil'],
         cta: 'Uppgradera till Företag',
+        paidPlan: 'business',
       },
     ],
   },
   ar: {
-    title: 'أسعار بسيطة وواضحة',
-    subtitle: 'ابدأ مجاناً بفاتورتين شهرياً، أو قم بالترقية في أي وقت لفواتير غير محدودة.',
-    redirecting: 'جارٍ التحويل إلى الدفع...',
-    rtl: true,
+    title: 'أسعار واضحة وبسيطة',
+    subtitle: 'ابدأ مجاناً وقم بالترقية عندما تتوسع أعمالك.',
     plans: [
       {
-        key: 'free',
-        name: 'مجاني',
-        price: '$0',
-        period: '/شهرياً',
-        description: 'للمستقلين في بداية الطريق.',
-        features: ['حتى فاتورتين شهرياً', 'تصدير PDF وروابط مشاركة عامة', '4 لغات (EN, SV, AR, KU)'],
+        key: 'starter',
+        name: 'البداية',
+        price: '0 kr',
+        period: '/ شهرياً',
+        description: 'إنشاء فواتير PDF أساسية مع دعم العمل دون اتصال.',
+        features: ['إنشاء وتنزيل فواتير PDF', 'دعم متعدد اللغات', 'رموز QR للدفع'],
         cta: 'ابدأ مجاناً',
       },
       {
         key: 'pro',
-        name: 'احترافي (Pro)',
-        price: '$9',
-        period: '/شهرياً',
-        description: 'للمستقلين والاستشاريين النشطين.',
-        features: ['فواتير غير محدودة', 'رموز دفع QR وتتبع التأخير', 'مشاركة عبر واتساب وروابط مباشرة'],
+        name: 'احترافي',
+        price: '99 kr',
+        period: '/ شهرياً',
+        description: 'للمستقلين والشركات النامية.',
+        features: ['كل مزايا البداية', 'فواتير وعملاء غير محدودين', 'متابعة الفواتير المتأخرة'],
         cta: 'الترقية إلى Pro',
-        highlight: true,
+        paidPlan: 'pro',
+        highlighted: true,
       },
       {
         key: 'business',
-        name: 'أعمال (Business)',
-        price: '$29',
-        period: '/شهرياً',
-        description: 'للشركات والفرق المتنامية.',
-        features: ['جميع مزايا Pro', 'دعم فني ذو أولوية', 'عملات متعددة وهوية مخصصة'],
+        name: 'أعمال',
+        price: '249 kr',
+        period: '/ شهرياً',
+        description: 'للفرق التي تحتاج هوية مخصصة ودعماً أسرع.',
+        features: ['كل مزايا احترافي', 'دعم فني ذو أولوية', 'هوية وعلامة تجارية مخصصة'],
         cta: 'الترقية إلى Business',
+        paidPlan: 'business',
       },
     ],
   },
   ku: {
-    title: 'نرخی سادە و ڕوون',
-    subtitle: 'بە خۆڕایی دەست پێبکە بە ٢ پسوولە لە مانگێکدا، یان لە هەر کاتێکدا بەرزبکەرەوە بۆ پسوولەی بێسنوور.',
-    redirecting: 'گواستنەوە بۆ پارەدان...',
-    rtl: true,
+    title: 'نرخی ڕوون و ئاسان',
+    subtitle: 'بەخۆڕایی دەست پێ بکە و کاتێک پێویستت بوو بەرز بکەرەوە.',
     plans: [
       {
-        key: 'free',
-        name: 'خۆڕایی',
-        price: '$0',
-        period: '/مانگانە',
-        description: 'بۆ سەربەخۆکارەکان لە سەرەتادا.',
-        features: ['تا ٢ پسوولە لە مانگێکدا', 'دەرکردنی PDF و بەستەری گشتی', '٤ زمان (EN, SV, AR, KU)'],
-        cta: 'بە خۆڕایی دەست پێبکە',
+        key: 'starter',
+        name: 'دەستپێک',
+        price: '0 kr',
+        period: '/ مانگانە',
+        description: 'دروستکردنی پسووڵەی PDF بە پشتگیری ئۆفلاین.',
+        features: ['دروستکردن و داگرتنی پسووڵەی PDF', 'پشتگیری فرەزمان', 'کۆدی QR بۆ پارەدان'],
+        cta: 'بەخۆڕایی دەست پێ بکە',
       },
       {
         key: 'pro',
-        name: 'پڕۆ (Pro)',
-        price: '$9',
-        period: '/مانگانە',
-        description: 'بۆ سەربەخۆکار و ڕاوێژکارە چالاکەکان.',
-        features: ['پسوولەی بێسنوور', 'کۆدی پارەدانی QR و شوێنکەوتنی دواکەوتن', 'هاوبەشکردن بە واتسئەپ و بەستەر'],
+        name: 'پرۆ',
+        price: '99 kr',
+        period: '/ مانگانە',
+        description: 'بۆ فریلانسەر و کارە گەشەسەندووەکان.',
+        features: ['هەموو تایبەتمەندییەکانی دەستپێک', 'پسووڵە و کڕیاری بێسنوور', 'بەدواداچوونی دواکەوتووەکان'],
         cta: 'بەرزکردنەوە بۆ Pro',
-        highlight: true,
+        paidPlan: 'pro',
+        highlighted: true,
       },
       {
         key: 'business',
-        name: 'بازرگانی (Business)',
-        price: '$29',
-        period: '/مانگانە',
-        description: 'بۆ کۆمپانیا و تیمە گەشەسەندووەکان.',
-        features: ['هەموو تایبەتمەندییەکانی Pro', 'پشتگیری لەپێشینە', 'دراوی جۆراوجۆر و براندی تایبەت'],
+        name: 'بزنس',
+        price: '249 kr',
+        period: '/ مانگانە',
+        description: 'بۆ تیمەکان کە براندی تایبەت و پشتگیری خێرایان دەوێت.',
+        features: ['هەموو تایبەتمەندییەکانی پرۆ', 'پشتگیری لەپێشینە', 'براند و دیزاینی تایبەت'],
         cta: 'بەرزکردنەوە بۆ Business',
+        paidPlan: 'business',
       },
     ],
   },
 };
 
+function normalizeLocale(val: string | null | undefined): LocaleKey | null {
+  if (!val) return null;
+  const base = val.trim().toLowerCase().split('-')[0];
+  return base === 'en' || base === 'sv' || base === 'ar' || base === 'ku' ? base : null;
+}
+
 function PricingContentInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const { locale, setLocale } = useLanguage();
   const [resolvedLocale, setResolvedLocale] = useState<LocaleKey>('en');
+  const [busyPlan, setBusyPlan] = useState<PlanKey | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string>('');
 
   useEffect(() => {
-    const queryLang = searchParams?.get('lang');
-    let savedLang: string | null = null;
-    try {
-      savedLang =
-        window.localStorage.getItem('fatura_locale') ||
-        window.localStorage.getItem('locale');
-    } catch {
-      savedLang = null;
-    }
+    const readStored = (): LocaleKey | null => {
+      try {
+        return normalizeLocale(
+          window.localStorage.getItem('fatura_locale') ||
+            window.localStorage.getItem('locale') ||
+            window.localStorage.getItem('language')
+        );
+      } catch {
+        return null;
+      }
+    };
 
-    const candidate =
-      (queryLang && ['en', 'sv', 'ar', 'ku'].includes(queryLang) ? queryLang : null) ||
-      (savedLang && ['en', 'sv', 'ar', 'ku'].includes(savedLang) ? savedLang : null) ||
-      (['en', 'sv', 'ar', 'ku'].includes(locale) ? locale : 'en');
+    const syncLocale = () => {
+      const stored = readStored();
+      const query = normalizeLocale(searchParams?.get('lang'));
+      const currentCtx = normalizeLocale(locale);
+      const nextLocale: LocaleKey = stored || currentCtx || query || 'en';
 
-    const nextLocale = candidate as LocaleKey;
-    setResolvedLocale(nextLocale);
-    if (nextLocale !== locale) {
-      setLocale(nextLocale);
-    }
+      setResolvedLocale((prev) => (prev === nextLocale ? prev : nextLocale));
+      if (currentCtx !== nextLocale) {
+        setLocale(nextLocale);
+      }
+    };
+
+    syncLocale();
+
+    const onLocaleChanged = () => syncLocale();
+    const onStorage = (event: StorageEvent) => {
+      if (
+        !event.key ||
+        event.key === 'fatura_locale' ||
+        event.key === 'locale' ||
+        event.key === 'language'
+      ) {
+        syncLocale();
+      }
+    };
+
+    window.addEventListener('fatura:locale-changed', onLocaleChanged);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('fatura:locale-changed', onLocaleChanged);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [locale, searchParams, setLocale]);
 
   const safeLocale: LocaleKey = resolvedLocale;
-  const currentContent = CONTENT[safeLocale];
-
-  const [busyPlan, setBusyPlan] = useState<PlanKey | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  const isRtl = safeLocale === 'ar' || safeLocale === 'ku';
+  const currentContent = useMemo(() => CONTENT[safeLocale] || CONTENT.en, [safeLocale]);
 
   const startStripeCheckout = useCallback(async (plan: 'pro' | 'business') => {
     setBusyPlan(plan);
@@ -247,78 +267,65 @@ function PricingContentInner() {
     }
   }, []);
 
-  useEffect(() => {
-    const checkoutPlan = searchParams?.get('checkout');
-    if (
-      status === 'authenticated' &&
-      (checkoutPlan === 'pro' || checkoutPlan === 'business') &&
-      !busyPlan
-    ) {
-      startStripeCheckout(checkoutPlan);
-    }
-  }, [status, searchParams, busyPlan, startStripeCheckout]);
-
-  const handleSelectPlan = (plan: PlanKey) => {
-    if (plan === 'free') {
-      router.push(`/${safeLocale}/invoice/new`);
-      return;
-    }
-    if (status !== 'authenticated' || !session?.user) {
-      router.push(`/signup?plan=${plan}`);
-      return;
-    }
-    startStripeCheckout(plan);
-  };
+  const handlePlanClick = useCallback(
+    async (plan: PlanCardItem) => {
+      if (!plan.paidPlan) {
+        const targetPrefix = `/${safeLocale}`;
+        router.push(status === 'authenticated' ? `${targetPrefix}/invoice/new` : `${targetPrefix}/login`);
+        return;
+      }
+      await startStripeCheckout(plan.paidPlan);
+    },
+    [router, safeLocale, startStripeCheckout, status]
+  );
 
   return (
-    <div dir={currentContent.rtl ? 'rtl' : 'ltr'} className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <LocaleHeader />
-      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+    <main
+      dir={isRtl ? 'rtl' : 'ltr'}
+      className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 px-4"
+    >
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
             {toSafeText(currentContent.title)}
           </h1>
-          <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
+          <p className="mt-3 text-slate-600 dark:text-slate-400">
             {toSafeText(currentContent.subtitle)}
           </p>
-          {errorMsg ? (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {toSafeText(errorMsg)}
-            </div>
-          ) : null}
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
+        {errorMsg ? (
+          <div className="mb-8 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {toSafeText(errorMsg)}
+          </div>
+        ) : null}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {currentContent.plans.map((plan) => {
-            const isBusy = busyPlan === plan.key;
+            const isBusy = busyPlan === plan.paidPlan;
             return (
               <div
                 key={plan.key}
-                className={`flex flex-col justify-between rounded-2xl border p-8 shadow-sm ${
-                  plan.highlight
-                    ? 'border-blue-600 bg-white ring-2 ring-blue-600 dark:bg-slate-900'
-                    : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                className={`rounded-2xl border p-6 flex flex-col justify-between bg-white dark:bg-slate-900 ${
+                  plan.highlighted
+                    ? 'border-blue-600 ring-2 ring-blue-600/20'
+                    : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                    {toSafeText(plan.name)}
-                  </h2>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  <h2 className="text-xl font-semibold">{toSafeText(plan.name)}</h2>
+                  <div className="mt-4 flex items-baseline gap-1">
+                    <span className="text-3xl font-bold">{toSafeText(plan.price)}</span>
+                    <span className="text-sm text-slate-500">{toSafeText(plan.period)}</span>
+                  </div>
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
                     {toSafeText(plan.description)}
                   </p>
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="text-4xl font-extrabold text-slate-900 dark:text-white">
-                      {toSafeText(plan.price)}
-                    </span>
-                    <span className="text-sm font-medium text-slate-500">
-                      {toSafeText(plan.period)}
-                    </span>
-                  </div>
-                  <ul className="mt-6 space-y-3 text-sm text-slate-700 dark:text-slate-300">
+                  <ul className="mt-6 space-y-2.5 text-sm">
                     {plan.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-baseline gap-2">
-                        <span className="shrink-0 font-bold text-blue-600">&#10003; {toSafeText(feature)}</span>
+                      <li key={idx} className="flex items-start gap-2">
+                        <span>&#10003;</span>
+                        <span>{toSafeText(feature)}</span>
                       </li>
                     ))}
                   </ul>
@@ -327,36 +334,23 @@ function PricingContentInner() {
                 <button
                   type="button"
                   disabled={Boolean(busyPlan)}
-                  onClick={() => handleSelectPlan(plan.key)}
-                  className={`mt-8 w-full rounded-xl px-4 py-3 text-sm font-semibold transition disabled:opacity-50 ${
-                    plan.highlight
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
-                      : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700'
-                  }`}
+                  onClick={() => handlePlanClick(plan)}
+                  className="mt-8 w-full rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium py-2.5 px-4 transition"
                 >
-                  {isBusy ? toSafeText(currentContent.redirecting) : toSafeText(plan.cta)}
+                  {isBusy ? '...' : toSafeText(plan.cta)}
                 </button>
               </div>
             );
           })}
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
 
 export default function PricingPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-          <LocaleHeader />
-          <div className="mx-auto max-w-6xl px-4 py-16 text-center text-slate-600">
-            Loading pricing...
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen p-8 text-center">Loading...</div>}>
       <PricingContentInner />
     </Suspense>
   );
