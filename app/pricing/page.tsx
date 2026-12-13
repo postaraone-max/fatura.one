@@ -294,9 +294,8 @@ function PricingContentInner() {
                   </div>
                   <ul className="mt-6 space-y-3 text-sm text-slate-700 dark:text-slate-300">
                     {plan.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 text-blue-600 font-bold">✓</span>
-                        <span>{toSafeText(feature)}</span>
+                      <li key={idx} className="flex items-baseline gap-2">
+                        <span className="shrink-0 font-bold text-blue-600">&#10003; {toSafeText(feature)}</span>
                       </li>
                     ))}
                   </ul>
