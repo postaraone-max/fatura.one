@@ -1,7 +1,9 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import LocaleHeader from '@/components/LocaleHeader';
 import { useSession } from 'next-auth/react';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -280,11 +282,31 @@ function PricingContentInner() {
   );
 
   return (
-    <main
+    <>
+      <LocaleHeader />
+      <main
       dir={isRtl ? 'rtl' : 'ltr'}
       className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16 px-4"
     >
       <div className="max-w-5xl mx-auto">
+        <div className="mb-6">
+          <Link
+            data-pricing-back="true"
+            href={`/${safeLocale}`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition"
+          >
+            <span>{isRtl ? '→' : '←'}</span>
+            <span>
+              {safeLocale === 'sv'
+                ? 'Tillbaka till startsidan'
+                : safeLocale === 'ar'
+                ? 'العودة إلى الرئيسية'
+                : safeLocale === 'ku'
+                ? 'گەڕانەوە بۆ سەرەکی'
+                : 'Back to Home'}
+            </span>
+          </Link>
+        </div>
         <div className="text-center mb-12">
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
             {toSafeText(currentContent.title)}
@@ -344,7 +366,8 @@ function PricingContentInner() {
           })}
         </div>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 
