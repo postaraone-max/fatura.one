@@ -12,6 +12,21 @@ interface InvoiceItem {
   price: string;
 }
 
+function buildDirectWhatsAppUrl(params: {
+  phone?: string;
+  invoiceNumber: string;
+  totalAmount: number;
+  currency: string;
+  dueDate: string;
+  url: string;
+}) {
+  const digits = (params.phone || '').replace(/[^\d]/g, '');
+  const text = encodeURIComponent(
+    `Invoice ${params.invoiceNumber} — ${params.currency} ${params.totalAmount.toFixed(2)} (Due: ${params.dueDate})\n${params.url}`
+  );
+  return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+}
+
 export default function NewInvoicePage() {
   const router = useRouter();
   const params = useParams();
@@ -93,6 +108,16 @@ export default function NewInvoicePage() {
   const taxRate = Number(formData.taxRate ?? 25);
   const vatAmount = subtotal * (taxRate / 100);
   const grossTotal = subtotal + vatAmount;
+  const draftInvoiceNumber = createdInvoice?.id || `INV-${formData.issueDate.replace(/-/g, '')}`;
+  const draftShareUrl = `https://www.fatura.one/${locale}/invoices?invoice=${encodeURIComponent(draftInvoiceNumber)}`;
+  const actionBarWhatsAppUrl = buildDirectWhatsAppUrl({
+    phone: formData.clientPhone,
+    invoiceNumber: draftInvoiceNumber,
+    totalAmount: grossTotal,
+    currency: formData.currency,
+    dueDate: formData.dueDate,
+    url: draftShareUrl,
+  });
 
   const buildPdfPayload = () => ({
     locale,
@@ -578,9 +603,9 @@ export default function NewInvoicePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                {whatsappHref ? (
+                {(whatsappHref || actionBarWhatsAppUrl) ? (
                   <a
-                    href={whatsappHref}
+                    href={whatsappHref || actionBarWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
