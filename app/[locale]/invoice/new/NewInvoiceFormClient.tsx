@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { InvoiceQrCode } from '@/src/components/invoices/InvoiceQrCode';
+import { buildWhatsAppShareUrl } from '@/src/lib/invoices/whatsappShare';
 
 interface InvoiceItem {
   description: string;
@@ -18,6 +20,14 @@ export default function NewInvoicePage() {
 
   const [isDownloading, setIsDownloading] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [createdInvoice, setCreatedInvoice] = useState<{
+    id: string;
+    total: number;
+    currency: string;
+    dueDate: string;
+    clientPhone: string;
+  } | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [formData, setFormData] = useState({
     senderName: '',
@@ -543,6 +553,81 @@ export default function NewInvoicePage() {
           </button>
         </div>
       </form>
+
+      {createdInvoice && (() => {
+        const shareTargetUrl = `https://www.fatura.one/${locale}/invoices?invoice=${encodeURIComponent(createdInvoice.id)}`;
+        const whatsappHref = buildWhatsAppShareUrl({
+          phone: createdInvoice.clientPhone,
+          invoiceNumber: createdInvoice.id,
+          totalAmount: createdInvoice.total,
+          currency: createdInvoice.currency,
+          dueDate: createdInvoice.dueDate,
+          paymentUrl: shareTargetUrl,
+          locale: locale as any,
+        });
+
+        return (
+          <div className="mt-8 rounded-xl border border-emerald-200 bg-white p-6 shadow-sm dark:border-emerald-800 dark:bg-gray-800">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                  {createdInvoice.id} — {createdInvoice.currency} {createdInvoice.total.toFixed(2)}
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400 break-all">
+                  {shareTargetUrl}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+                  >
+                    WhatsApp
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(shareTargetUrl).catch(() => {});
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2000);
+                  }}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                >
+                  {copiedLink ? 'Copied' : 'Copy Link'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/${locale}/invoices`)}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition"
+                >
+                  {t('invoices') || 'Invoices'}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center gap-4 border-t border-gray-100 pt-5 dark:border-gray-700">
+              <div className="rounded-lg bg-slate-100 p-3">
+                <InvoiceQrCode
+                  invoiceNumber={createdInvoice.id}
+                  totalAmount={createdInvoice.total}
+                  currency={createdInvoice.currency}
+                  dueDate={createdInvoice.dueDate}
+                  paymentUrl={shareTargetUrl}
+                  locale={locale}
+                  size={120}
+                />
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                QR Code &amp; WhatsApp share ready for {createdInvoice.id}.
+              </p>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
