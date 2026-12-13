@@ -193,10 +193,33 @@ function PricingContentInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session, status } = useSession();
-  const { locale } = useLanguage();
+  const { locale, setLocale } = useLanguage();
+  const [resolvedLocale, setResolvedLocale] = useState<LocaleKey>('en');
 
-  const safeLocale: LocaleKey =
-    locale === 'sv' || locale === 'ar' || locale === 'ku' ? locale : 'en';
+  useEffect(() => {
+    const queryLang = searchParams?.get('lang');
+    let savedLang: string | null = null;
+    try {
+      savedLang =
+        window.localStorage.getItem('fatura_locale') ||
+        window.localStorage.getItem('locale');
+    } catch {
+      savedLang = null;
+    }
+
+    const candidate =
+      (queryLang && ['en', 'sv', 'ar', 'ku'].includes(queryLang) ? queryLang : null) ||
+      (savedLang && ['en', 'sv', 'ar', 'ku'].includes(savedLang) ? savedLang : null) ||
+      (['en', 'sv', 'ar', 'ku'].includes(locale) ? locale : 'en');
+
+    const nextLocale = candidate as LocaleKey;
+    setResolvedLocale(nextLocale);
+    if (nextLocale !== locale) {
+      setLocale(nextLocale);
+    }
+  }, [locale, searchParams, setLocale]);
+
+  const safeLocale: LocaleKey = resolvedLocale;
   const currentContent = CONTENT[safeLocale];
 
   const [busyPlan, setBusyPlan] = useState<PlanKey | null>(null);
