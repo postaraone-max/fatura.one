@@ -42,7 +42,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'starter',
         name: 'Starter',
-        price: '0 kr',
+        price: '$0',
         period: '/ month',
         description: 'Essential PDF invoicing with offline support.',
         features: ['Create and download PDF invoices', 'Multilingual support', 'QR payment codes'],
@@ -51,7 +51,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'pro',
         name: 'Pro',
-        price: '99 kr',
+        price: '$19',
         period: '/ month',
         description: 'For freelancers and growing businesses.',
         features: ['Everything in Starter', 'Unlimited invoices and clients', 'Overdue tracking and reminders'],
@@ -62,7 +62,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'business',
         name: 'Business',
-        price: '249 kr',
+        price: '$49',
         period: '/ month',
         description: 'For teams needing custom branding and priority support.',
         features: ['Everything in Pro', 'Priority support', 'Custom branding and templates'],
@@ -78,7 +78,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'starter',
         name: 'Start',
-        price: '0 kr',
+        price: '$0',
         period: '/ månad',
         description: 'Grundläggande PDF-fakturering med offlinestöd.',
         features: ['Skapa och ladda ner PDF-fakturor', 'Flerspråkigt stöd', 'QR-betalkoder'],
@@ -87,7 +87,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'pro',
         name: 'Pro',
-        price: '99 kr',
+        price: '$19',
         period: '/ månad',
         description: 'För frilansare och växande företag.',
         features: ['Allt i Start', 'Obegränsat antal fakturor och kunder', 'Påminnelser och förfallokoll'],
@@ -98,7 +98,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'business',
         name: 'Företag',
-        price: '249 kr',
+        price: '$49',
         period: '/ månad',
         description: 'För team som behöver egen profil och prioriterad support.',
         features: ['Allt i Pro', 'Prioriterad support', 'Egen varumärkesprofil'],
@@ -114,7 +114,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'starter',
         name: 'البداية',
-        price: '0 kr',
+        price: '$0',
         period: '/ شهرياً',
         description: 'إنشاء فواتير PDF أساسية مع دعم العمل دون اتصال.',
         features: ['إنشاء وتنزيل فواتير PDF', 'دعم متعدد اللغات', 'رموز QR للدفع'],
@@ -123,7 +123,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'pro',
         name: 'احترافي',
-        price: '99 kr',
+        price: '$19',
         period: '/ شهرياً',
         description: 'للمستقلين والشركات النامية.',
         features: ['كل مزايا البداية', 'فواتير وعملاء غير محدودين', 'متابعة الفواتير المتأخرة'],
@@ -134,7 +134,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'business',
         name: 'أعمال',
-        price: '249 kr',
+        price: '$49',
         period: '/ شهرياً',
         description: 'للفرق التي تحتاج هوية مخصصة ودعماً أسرع.',
         features: ['كل مزايا احترافي', 'دعم فني ذو أولوية', 'هوية وعلامة تجارية مخصصة'],
@@ -150,7 +150,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'starter',
         name: 'دەستپێک',
-        price: '0 kr',
+        price: '$0',
         period: '/ مانگانە',
         description: 'دروستکردنی پسووڵەی PDF بە پشتگیری ئۆفلاین.',
         features: ['دروستکردن و داگرتنی پسووڵەی PDF', 'پشتگیری فرەزمان', 'کۆدی QR بۆ پارەدان'],
@@ -159,7 +159,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'pro',
         name: 'پرۆ',
-        price: '99 kr',
+        price: '$19',
         period: '/ مانگانە',
         description: 'بۆ فریلانسەر و کارە گەشەسەندووەکان.',
         features: ['هەموو تایبەتمەندییەکانی دەستپێک', 'پسووڵە و کڕیاری بێسنوور', 'بەدواداچوونی دواکەوتووەکان'],
@@ -170,7 +170,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
       {
         key: 'business',
         name: 'بزنس',
-        price: '249 kr',
+        price: '$49',
         period: '/ مانگانە',
         description: 'بۆ تیمەکان کە براندی تایبەت و پشتگیری خێرایان دەوێت.',
         features: ['هەموو تایبەتمەندییەکانی پرۆ', 'پشتگیری لەپێشینە', 'براند و دیزاینی تایبەت'],
@@ -251,7 +251,7 @@ function PricingContentInner() {
     setBusyPlan(plan);
     setErrorMsg('');
     try {
-      const res = await fetch('/api/stripe/checkout', {
+      const res = await fetch('/api/payment/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan }),

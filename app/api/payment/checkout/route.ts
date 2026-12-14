@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
     const prices: Record<string, string> = {
       pro: (process.env.STRIPE_PRICE_ID_PRO || "price_1TsBFsEZUuoWAg9Go1CrRs10").trim(),
-      business: (process.env.STRIPE_PRICE_ID_BUSINESS || "price_1TsBHCEZUuoWAg9GBEjmWsin").trim(),
+      business: (process.env.STRIPE_PRICE_ID_BUSINESS || "price_1UmOoTEZUuoWAg9G17s9yeYR").trim(),
     };
 
     if (!prices[plan]) {
