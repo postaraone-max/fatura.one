@@ -1,4 +1,5 @@
 import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { PDFDocument, rgb } from "pdf-lib";
@@ -147,13 +148,20 @@ function cleanStr(input: unknown): string {
 
 function loadUnicodeFontBytes(): Uint8Array | null {
   const candidates = [
+    path.join(process.cwd(), "public", "fonts", "NotoSansArabic-Regular.ttf"),
+    path.join(process.cwd(), "public", "fonts", "Vazirmatn-Regular.ttf"),
+    path.join(process.cwd(), "public", "fonts", "DejaVuSans.ttf"),
     "C:\\Windows\\Fonts\\tahoma.ttf",
     "C:\\Windows\\Fonts\\arial.ttf",
     "C:\\Windows\\Fonts\\segoeui.ttf",
   ];
   for (const fontPath of candidates) {
-    if (fs.existsSync(fontPath)) {
-      return fs.readFileSync(fontPath);
+    try {
+      if (fs.existsSync(fontPath)) {
+        return new Uint8Array(fs.readFileSync(fontPath));
+      }
+    } catch {
+      // Try next candidate font
     }
   }
   return null;
@@ -163,10 +171,17 @@ async function buildStyledInvoicePdf(data: any): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
 
+  let font;
   const fontBytes = loadUnicodeFontBytes();
-  const font = fontBytes
-    ? await pdfDoc.embedFont(fontBytes, { subset: true })
-    : await pdfDoc.embedFont("Helvetica");
+  if (fontBytes) {
+    try {
+      font = await pdfDoc.embedFont(fontBytes, { subset: false });
+    } catch {
+      font = await pdfDoc.embedFont("Helvetica");
+    }
+  } else {
+    font = await pdfDoc.embedFont("Helvetica");
+  }
 
   const page = pdfDoc.addPage([595, 842]);
   const marginX = 42;
