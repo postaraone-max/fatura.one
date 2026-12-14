@@ -369,6 +369,23 @@ async function buildStyledInvoicePdf(data: any): Promise<Uint8Array> {
   drawText(`${L.account}: ${cleanStr(data.bankAccount || "-")}`, marginX + 14, bankTop - 52, 9, rgb(0.18, 0.22, 0.28));
   drawText(`${L.beneficiary}: ${cleanStr(data.bankAccountName || "-")}`, marginX + 275, bankTop - 36, 9, rgb(0.18, 0.22, 0.28));
 
+  const effectivePlan =
+    typeof data.plan === "string" && data.plan.trim()
+      ? data.plan
+      : typeof data.userPlan === "string" && data.userPlan.trim()
+        ? data.userPlan
+        : "free";
+  const effectiveStatus = typeof data.status === "string" && data.status.trim() ? data.status : "DRAFT";
+
+  if (shouldShowFreeInvoiceBranding({ plan: effectivePlan, status: effectiveStatus, locale })) {
+    const brandingText = getFreeInvoiceBrandingText(locale);
+    try {
+      drawText(brandingText, marginX, 24, 8, rgb(0.45, 0.50, 0.58));
+    } catch {
+      drawText("Generated with fatura.one", marginX, 24, 8, rgb(0.45, 0.50, 0.58));
+    }
+  }
+
   return pdfDoc.save();
 }
 
