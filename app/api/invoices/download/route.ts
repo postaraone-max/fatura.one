@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { getFreeInvoiceBrandingText, shouldShowFreeInvoiceBranding } from "@/lib/invoice-branding";
 import { authOptions } from "@/lib/auth";
 
 type PdfLocale = "en" | "sv" | "ar" | "ku";
