@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -79,7 +79,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     headlineAccent: 'sharp',
     headlineEnd: ' and get paid faster.',
     lead: 'Create tax-ready B2B invoices in seconds with automatic VAT calculation, bank and org details, and a clean workspace built for both web and desktop.',
-    primaryCta: 'Create Invoice',
+    primaryCta: 'Create Free Invoice',
     webAppCta: 'Open Web App',
     pricingCta: 'View Pricing',
     proofItems: ['No credit card', '25 · 15 · 12 · 6 · 0% VAT', '4 languages'],
@@ -185,7 +185,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     headlineAccent: 'skarpa',
     headlineEnd: ' ut och får betalt snabbare.',
     lead: 'Skapa momsriktiga B2B-fakturor på sekunder med automatisk momsberäkning, bank- och organisationsuppgifter samt en tydlig webbapp för vardagen.',
-    primaryCta: 'Skapa faktura',
+    primaryCta: 'Skapa gratis faktura',
     webAppCta: 'Öppna webbapp',
     pricingCta: 'Se priser',
     proofItems: ['Inget kort krävs', '25 · 15 · 12 · 6 · 0% moms', '4 språk'],

@@ -12,7 +12,7 @@ const LABELS = {
   en: {
     home: 'Home',
     invoices: 'Invoices',
-    createInvoice: 'Create Invoice',
+    createInvoice: 'Create Free Invoice',
     clients: 'Clients',
     pricing: 'Pricing',
     login: 'Login',
@@ -22,7 +22,7 @@ const LABELS = {
   sv: {
     home: 'Hem',
     invoices: 'Fakturor',
-    createInvoice: 'Skapa faktura',
+    createInvoice: 'Skapa gratis faktura',
     clients: 'Kunder',
     pricing: 'Priser',
     login: 'Logga in',
@@ -139,7 +139,7 @@ export default function LocaleHeader() {
   const rawDisplay = user?.name || user?.email || ''; const displayName = typeof rawDisplay === 'string' ? rawDisplay : '';
 
   const navLinks = [
-    { href: `/${activeLocale}/invoice/new`, label: text?.createInvoice || "Create Invoice" },
+    { href: `/${activeLocale}/invoice/new`, label: text?.createInvoice || "Create Free Invoice" },
 
     { href: `/${activeLocale}`, label: text.home },
     { href: `/${activeLocale}/dashboard`, label: text.invoices },

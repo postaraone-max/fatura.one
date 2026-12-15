@@ -40,7 +40,7 @@ export const translations = {
     bankAccountPh: "e.g. SE45 5000 0000 0583 9825 7466",
     beneficiaryNameLabel: "Beneficiary Name",
     backToDashboard: "Back to Dashboard",
-    createInvoiceBtn: "Create Invoice",
+    createInvoiceBtn: "Create Free Invoice",
     failedCreateInvoice: "Failed to create invoice. Please try again.",
   },
       chart: {
@@ -57,7 +57,7 @@ export const translations = {
     bankAccountPh: "t.ex. SE45 5000 0000 0583 9825 7466",
     beneficiaryNameLabel: "Mottagarnamn",
     backToDashboard: "Tillbaka till översikten",
-    createInvoiceBtn: "Skapa faktura",
+    createInvoiceBtn: "Skapa gratis faktura",
     failedCreateInvoice: "Det gick inte att skapa fakturan. Försök igen.",
   },
       activity: {
@@ -99,7 +99,7 @@ export const translations = {
   },
 
     // Invoice Wizard
-    createInvoice: "Create Invoice",
+    createInvoice: "Create Free Invoice",
     step1: "Document Type",
     step2: "Details",
     step3: "Preview & Send",
@@ -203,7 +203,7 @@ export const translations = {
     // Landing Page
     heroTitle: "Professional Invoicing Made Simple",
     heroSubtitle: "Create, send, and track invoices in minutes. No credit card required.",
-    heroButton: "Create Invoice Now",
+    heroButton: "Create Free Invoice Now",
     featuresTitle: "Everything you need to manage your invoices",
     testimonialsTitle: "What our users say",
     footer: "© 2026 Fatura.one. All rights reserved.",

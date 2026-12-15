@@ -145,7 +145,7 @@ export const translations: Record<Language, Translations> = {
       price: "Price",
       addItem: "Add Item",
       removeItem: "Remove",
-      createInvoice: "Create Invoice",
+      createInvoice: "Create Free Invoice",
       total: "Total",
       required: "This field is required",
       invalidEmail: "Please enter a valid email",
