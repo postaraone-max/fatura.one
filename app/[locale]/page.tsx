@@ -78,7 +78,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     headlineStart: 'Invoices that look ',
     headlineAccent: 'sharp',
     headlineEnd: ' and get paid faster.',
-    lead: 'Create tax-ready B2B invoices in seconds with automatic VAT calculation, bank and org details, and a clean workspace built for both web and desktop.',
+    lead: 'Start free with no credit card or time-limited trial. Create tax-ready PDF invoices with automatic VAT, QR payment codes, and 4 languages—unpaid Free invoices carry a subtle fatura.one stamp, while Business ($49/mo) unlocks your own company logo.',
     primaryCta: 'Create Free Invoice',
     webAppCta: 'Open Web App',
     pricingCta: 'View Pricing',
