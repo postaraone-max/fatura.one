@@ -32,7 +32,7 @@ const LABELS = {
   ar: {
     home: 'الرئيسية',
     invoices: 'الفواتير',
-    createInvoice: 'إنشاء فاتورة',
+    createInvoice: 'إنشاء فاتورة مجانية',
     clients: 'العملاء',
     pricing: 'الأسعار',
     login: 'تسجيل الدخول',

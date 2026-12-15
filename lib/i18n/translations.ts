@@ -79,8 +79,8 @@ export const translations = {
     bankAccountPh: "بۆ نموونە SE45 5000 0000 0583 9825 7466",
     beneficiaryNameLabel: "ناوی سوودمەند",
     backToDashboard: "گەڕانەوە بۆ داشبۆرد",
-    createInvoiceBtn: "دروستکردنی پسوولە",
-    failedCreateInvoice: "دروستکردنی پسوولە سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.",
+    createInvoiceBtn: "دروستکردنی پسوولەی بێبەرامبەر",
+    failedCreateInvoice: "دروستکردنی پسوولەی بێبەرامبەر سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.",
   },
     addItemBtn: "+ إضافة بند",
     itemDescPh: "وصف البند",
@@ -669,7 +669,7 @@ export const translations = {
     },
 
     // Invoice Wizard
-    createInvoice: "إنشاء فاتورة",
+    createInvoice: "إنشاء فاتورة مجانية",
     step1: "نوع المستند",
     step2: "التفاصيل",
     step3: "معاينة وإرسال",
@@ -773,7 +773,7 @@ export const translations = {
     // Landing Page
     heroTitle: "إصدار الفواتير الاحترافي ببساطة",
     heroSubtitle: "أنشئ وأرسل وتتبع الفواتير في دقائق. لا حاجة إلى بطاقة ائتمان.",
-    heroButton: "إنشاء فاتورة الآن",
+    heroButton: "إنشاء فاتورة مجانية الآن",
     featuresTitle: "كل ما تحتاجه لإدارة فواتيرك",
     testimonialsTitle: "ماذا يقول مستخدمونا",
     footer: "© 2026 Fatura.one. جميع الحقوق محفوظة.",

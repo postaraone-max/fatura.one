@@ -509,7 +509,7 @@ export const translations: Record<Language, Translations> = {
       paid: "مدفوعة"
     },
     newInvoice: {
-      title: "إنشاء فاتورة جديدة",
+      title: "إنشاء فاتورة مجانية جديدة",
       customerName: "اسم العميل",
       customerPhone: "هاتف العميل",
       customerEmail: "بريد العميل الإلكتروني",
@@ -523,7 +523,7 @@ export const translations: Record<Language, Translations> = {
       price: "السعر",
       addItem: "إضافة بند",
       removeItem: "إزالة",
-      createInvoice: "إنشاء فاتورة",
+      createInvoice: "إنشاء فاتورة مجانية",
       total: "المجموع",
       required: "هذا الحقل مطلوب",
       invalidEmail: "يرجى إدخال بريد إلكتروني صالح",
