@@ -65,7 +65,7 @@ const CONTENT: Record<LocaleKey, LocalePricingContent> = {
         price: '$49',
         period: '/ month',
         description: 'For teams needing custom branding and priority support.',
-        features: ['Everything in Pro', 'Priority support', 'Custom branding and templates'],
+        features: ['Everything in Pro', 'Priority support', 'Custom branding and templates', 'Add your company logo and custom branding'],
         cta: 'Upgrade to Business',
         paidPlan: 'business',
       },
