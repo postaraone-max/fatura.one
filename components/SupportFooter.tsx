@@ -1,3 +1,4 @@
+import ContactModal from "@/components/ContactModal";
 'use client';
 
 import { usePathname } from 'next/navigation';

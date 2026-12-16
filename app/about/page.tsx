@@ -1,7 +1,9 @@
-// app/about/page.tsx
 'use client';
 
+// app/about/page.tsx
+
 import { useTranslation } from '@/lib/useTranslation';
+import ContactModal from "@/components/ContactModal";
 
 export default function AboutPage() {
   const { t, lang } = useTranslation();
@@ -110,15 +112,7 @@ export default function AboutPage() {
             {t.about.contactText}
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
-            <a 
-              href="mailto:support@fatura.one"
-              className="btn-primary inline-flex items-center justify-center gap-2"
-            >
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              support@fatura.one
-            </a>
+            <ContactModal/>
             <a 
               href="/pricing"
               className="btn-secondary inline-flex items-center justify-center gap-2"
