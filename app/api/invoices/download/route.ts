@@ -187,7 +187,38 @@ async function buildStyledInvoicePdf(data: any): Promise<Uint8Array> {
   const page = pdfDoc.addPage([595, 842]);
   const marginX = 42;
   const contentW = 595 - marginX * 2;
+async function embedDownloadLogo(pdfDoc: PDFDocument, logoUrl: unknown) {
+  if (typeof logoUrl !== "string" || !logoUrl.trim()) return null;
+  const trimmed = logoUrl.trim();
+  try {
+    let bytes: Uint8Array | null = null;
+    let contentType = "";
 
+    if (trimmed.startsWith("data:image/png;base64,")) {
+      bytes = Uint8Array.from(Buffer.from(trimmed.slice("data:image/png;base64,".length), "base64"));
+      contentType = "image/png";
+    } else if (/^data:image\/jpe?g;base64,/i.test(trimmed)) {
+      bytes = Uint8Array.from(Buffer.from(trimmed.replace(/^data:image\/jpe?g;base64,/i, ""), "base64"));
+      contentType = "image/jpeg";
+    } else if (/^https?:\/\//i.test(trimmed)) {
+      const res = await fetch(trimmed);
+      if (!res.ok) return null;
+      contentType = (res.headers.get("content-type") || "").toLowerCase();
+      bytes = new Uint8Array(await res.arrayBuffer());
+    }
+
+    if (!bytes || bytes.length === 0) return null;
+    if (contentType.includes("png") || /\.png(\?|$)/i.test(trimmed)) {
+      return await pdfDoc.embedPng(bytes);
+    }
+    if (contentType.includes("jpeg") || contentType.includes("jpg") || /\.jpe?g(\?|$)/i.test(trimmed)) {
+      return await pdfDoc.embedJpg(bytes);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
   const locale = resolveLocale(data.locale);
   const L = PDF_LABELS[locale];
 
@@ -237,9 +268,47 @@ async function buildStyledInvoicePdf(data: any): Promise<Uint8Array> {
   drawText(`${L.invoiceNo}: ${invoiceNumber}`, marginX + 18, 753, 9.5, rgb(0.82, 0.88, 0.98));
   drawText(`${L.issueDate}: ${issueDate}   ${L.dueDate}: ${dueDate}`, marginX + 18, 736, 9, rgb(0.82, 0.88, 0.98));
 
-  drawText(cleanStr(data.senderName || "-"), marginX + 300, 773, 11.5, rgb(1, 1, 1));
-  drawText(`${L.vatOrgId}: ${cleanStr(data.senderVatNumber || "-")}`, marginX + 300, 755, 9, rgb(0.82, 0.88, 0.98));
-  drawText(cleanStr(data.senderEmail || data.senderPhone || "-"), marginX + 300, 738, 9, rgb(0.82, 0.88, 0.98));
+  const logoPlan =
+    typeof data.plan === "string" && data.plan.trim()
+      ? data.plan.toLowerCase().trim()
+      : typeof data.userPlan === "string" && data.userPlan.trim()
+        ? data.userPlan.toLowerCase().trim()
+        : "free";
+  let senderX = marginX + 300;
+  if (logoPlan === "business" && data.logoUrl) {
+    const embeddedLogo = await embedDownloadLogo(pdfDoc, data.logoUrl);
+    if (embeddedLogo) {
+      const maxW = 72;
+      const maxH = 44;
+      const dims = embeddedLogo.scale(1);
+      const scale = Math.min(maxW / dims.width, maxH / dims.height, 1);
+      const drawW = dims.width * scale;
+      const drawH = dims.height * scale;
+      const boxPad = 4;
+      const badgeW = drawW + boxPad * 2;
+      const badgeH = drawH + boxPad * 2;
+      const badgeX = marginX + contentW - badgeW - 14;
+      const badgeY = 738;
+      page.drawRectangle({
+        x: badgeX,
+        y: badgeY,
+        width: badgeW,
+        height: badgeH,
+        color: rgb(1, 1, 1),
+      });
+      page.drawImage(embeddedLogo, {
+        x: badgeX + boxPad,
+        y: badgeY + boxPad,
+        width: drawW,
+        height: drawH,
+      });
+      senderX = marginX + 215;
+    }
+  }
+
+  drawText(cleanStr(data.senderName || "-"), senderX, 773, 11.5, rgb(1, 1, 1));
+  drawText(`${L.vatOrgId}: ${cleanStr(data.senderVatNumber || "-")}`, senderX, 755, 9, rgb(0.82, 0.88, 0.98));
+  drawText(cleanStr(data.senderEmail || data.senderPhone || "-"), senderX, 738, 9, rgb(0.82, 0.88, 0.98));
 
   // FROM & TO Cards
   const cardTop = 708;
