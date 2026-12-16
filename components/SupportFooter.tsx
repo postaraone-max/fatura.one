@@ -4,7 +4,7 @@ import ContactModal from "@/components/ContactModal";
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 
-const SUPPORT_EMAIL = 'support@fatura.one';
+const SUPPORT_EMAIL = '';
 
 const FOOTER_TEXT = {
   en: {
