@@ -75,7 +75,7 @@ interface HomeLocaleCopy {
 const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
   en: {
     tag: 'Built for Sweden · Ready for the world',
-    headlineStart: 'Invoices that look ',
+    headlineStart: 'Free Invoices that look ',
     headlineAccent: 'sharp',
     headlineEnd: ' and get paid faster.',
     lead: 'Start free with no credit card or time-limited trial. Create tax-ready PDF invoices with automatic VAT, QR payment codes, and 4 languages—unpaid Free invoices carry a subtle fatura.one stamp, while Business ($49/mo) unlocks your own company logo.',
@@ -181,10 +181,10 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
   },
   sv: {
     tag: 'Byggt för Sverige · Redo för världen',
-    headlineStart: 'Fakturor som ser ',
+    headlineStart: 'Gratis fakturor som ser ',
     headlineAccent: 'skarpa',
     headlineEnd: ' ut och får betalt snabbare.',
-    lead: 'Skapa momsriktiga B2B-fakturor på sekunder med automatisk momsberäkning, bank- och organisationsuppgifter samt en tydlig webbapp för vardagen.',
+    lead: 'Börja gratis utan kreditkort eller tidsbegränsad provperiod. Skapa momsriktiga PDF-fakturor med automatisk moms, QR-betalkoder och 4 språk – obetalda gratisfakturor har en diskret fatura.one-stämpel medan Business (49 $/mån) låser upp din egen företagslogotyp.',
     primaryCta: 'Skapa gratis faktura',
     webAppCta: 'Öppna webbapp',
     pricingCta: 'Se priser',
@@ -287,10 +287,10 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
   },
   ar: {
     tag: 'مصمم للسوق السويدي · وجاهز للعالم',
-    headlineStart: 'فواتير ',
+    headlineStart: 'فواتير مجانية ',
     headlineAccent: 'واضحة',
     headlineEnd: ' وتحصيل أسرع للمستحقات.',
-    lead: 'أنشئ فواتير B2B منظمة في ثوانٍ مع حساب تلقائي للضريبة والبيانات البنكية والضريبية، وتجربة متكاملة عبر تطبيق الويب.',
+    lead: 'ابدأ مجاناً بدون بطاقة ائتمان أو فترة تجريبية محدودة. أنشئ فواتير PDF جاهزة للضريبة مع ضريبة تلقائية ورموز QR و4 لغات — تحمل فواتير الخطة المجانية غير المدفوعة ختم fatura.one خفيفاً بينما تتيح خطة Business (49$/شهر) شعار شركتك الخاص.',
     primaryCta: 'إنشاء فاتورة مجانية',
     webAppCta: 'دخول تطبيق الويب',
     pricingCta: 'عرض الأسعار',
@@ -393,10 +393,10 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
   },
   ku: {
     tag: 'بۆ بازاڕی سوید · ئامادە بۆ جیهان',
-    headlineStart: 'پسوولەی ',
+    headlineStart: 'پسوولەی بێبەرامبەری ',
     headlineAccent: 'ڕێک و ڕوون',
     headlineEnd: ' و وەرگرتنەوەی خێراتری پارە.',
-    lead: 'پسوولەی B2B بە چەند چرکەیەک دروست بکە لەگەڵ هەژمارکردنی خۆکاری باج، زانیاری بانک و کۆمپانیا و ئەزموونێکی ڕێک لە وێب ئەپدا.',
+    lead: 'بێبەرامبەر دەست پێ بکە بەبێ کارتی بانکی یان ماوەی تاقیکردنەوەی سنووردار. پسوولەی PDF بە باجی خۆکار، کۆدی QR و 4 زمان دروست بکە — پسوولە نەدراوەکانی بێبەرامبەر مۆرێکی بچووکی fatura.one لەسەرە و پلانی Business ($49/مانگ) لۆگۆی کۆمپانیاکەت چالاک دەکات.',
     primaryCta: 'دروستکردنی پسوولەی بێبەرامبەر',
     webAppCta: 'کردنەوەی وێب ئەپ',
     pricingCta: 'بینینی نرخەکان',
