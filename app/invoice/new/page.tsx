@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from "next/link";
 import { useState } from 'react';
@@ -42,6 +42,30 @@ export default function InvoiceNew() {
     currency: 'SEK',
     template: 'professional',
   });
+
+  const prefilledFromQueryRef = useRef(false);
+
+  useEffect(() => {
+    if (prefilledFromQueryRef.current || typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const qName = sp.get('clientName') || '';
+    const qEmail = sp.get('clientEmail') || '';
+    const qPhone = sp.get('clientPhone') || '';
+    const qAddress = sp.get('clientAddress') || '';
+    const qVat = sp.get('clientVatNumber') || '';
+
+    if (qName || qEmail || qPhone || qAddress || qVat) {
+      prefilledFromQueryRef.current = true;
+      setFormData((prev) => ({
+        ...prev,
+        customerName: qName || prev.customerName,
+        customerEmail: qEmail || prev.customerEmail,
+        customerPhone: qPhone || prev.customerPhone,
+        customerAddress: qAddress || prev.customerAddress,
+        customerVatNumber: qVat || prev.customerVatNumber,
+      }));
+    }
+  }, []);
 
   const computeGrossTotal = () => {
     const subtotal = formData.items.reduce(

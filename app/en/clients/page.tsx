@@ -203,12 +203,12 @@ export default function ClientsPage() {
                     {client.address || '-'}
                   </td>
                   <td className="px-6 py-4">
-                    <button
+                    <div className="flex items-center gap-3"><Link href={`/${locale}/invoice/new?clientName=${encodeURIComponent(client.name || '')}&clientEmail=${encodeURIComponent(client.email || '')}&clientPhone=${encodeURIComponent(client.phone || '')}&clientAddress=${encodeURIComponent(client.address || '')}`} className="text-blue-600 hover:text-blue-800 dark:text-blue-400 text-sm font-medium">Create Invoice</Link><button
                       onClick={() => deleteClient(client.id)}
                       className="text-red-600 hover:text-red-800 dark:text-red-400 text-sm"
                     >
                       Delete
-                    </button>
+                    </button></div>
                   </td>
                 </tr>
               ))}

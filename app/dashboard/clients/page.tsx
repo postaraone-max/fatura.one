@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -25,6 +25,7 @@ const CLIENT_TEXT = {
     loading: 'Loading...',
     deleteConfirm: 'Delete this client?',
     deleteLabel: 'Delete',
+    useClientLabel: 'Create Invoice',
     loadError: 'Could not load clients',
   },
   sv: {
@@ -39,6 +40,7 @@ const CLIENT_TEXT = {
     loading: 'Laddar...',
     deleteConfirm: 'Ta bort denna kund?',
     deleteLabel: 'Ta bort',
+    useClientLabel: 'Skapa faktura',
     loadError: 'Kunde inte hämta kunder',
   },
   ar: {
@@ -53,6 +55,7 @@ const CLIENT_TEXT = {
     loading: 'جاري التحميل...',
     deleteConfirm: 'هل تريد حذف هذا العميل؟',
     deleteLabel: 'حذف',
+    useClientLabel: 'إنشاء فاتورة',
     loadError: 'تعذر تحميل العملاء',
   },
   ku: {
@@ -67,6 +70,7 @@ const CLIENT_TEXT = {
     loading: 'بارکردن...',
     deleteConfirm: 'ئەم کڕیارە بسڕیتەوە؟',
     deleteLabel: 'سڕینەوە',
+    useClientLabel: 'دروستکردنی پسوولە',
     loadError: 'نەتوانرا کڕیارەکان بار بکرێن',
   },
 } as const;
@@ -188,13 +192,13 @@ export default function ClientsPage() {
                   <td className="py-3 px-4">{client.email}</td>
                   <td className="py-3 px-4">{client.vatNumber}</td>
                   <td className="py-3 px-4">
-                    <button
+                    <div className="flex items-center gap-3"><Link href={`/${activeLocale}/invoice/new?clientName=${encodeURIComponent(client.name || '')}&clientPhone=${encodeURIComponent(client.phone || '')}&clientEmail=${encodeURIComponent(client.email || '')}&clientVatNumber=${encodeURIComponent(client.vatNumber || '')}`} className="text-blue-600 hover:underline text-xs font-medium">{text.useClientLabel}</Link><button
                       type="button"
                       onClick={() => deleteClient(client.id)}
                       className="text-red-600 hover:underline text-xs font-medium"
                     >
                       {text.deleteLabel}
-                    </button>
+                    </button></div>
                   </td>
                 </tr>
               ))

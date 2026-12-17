@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { InvoiceQrCode } from '@/src/components/invoices/InvoiceQrCode';
@@ -66,6 +66,30 @@ export default function NewInvoicePage() {
     items: [{ description: '', quantity: 1, price: '' }] as InvoiceItem[],
   });
 
+
+  const prefilledFromQueryRef = useRef(false);
+
+  useEffect(() => {
+    if (prefilledFromQueryRef.current || typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const qName = sp.get('clientName') || '';
+    const qEmail = sp.get('clientEmail') || '';
+    const qPhone = sp.get('clientPhone') || '';
+    const qAddress = sp.get('clientAddress') || '';
+    const qVat = sp.get('clientVatNumber') || '';
+
+    if (qName || qEmail || qPhone || qAddress || qVat) {
+      prefilledFromQueryRef.current = true;
+      setFormData((prev) => ({
+        ...prev,
+        clientName: qName || prev.clientName,
+        clientEmail: qEmail || prev.clientEmail,
+        clientPhone: qPhone || prev.clientPhone,
+        clientAddress: qAddress || prev.clientAddress,
+        clientVatNumber: qVat || prev.clientVatNumber,
+      }));
+    }
+  }, []);
 
   const addItem = () => {
     setFormData((prev) => ({
