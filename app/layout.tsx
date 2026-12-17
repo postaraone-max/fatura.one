@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -8,8 +8,8 @@ import SupportFooter from '@/components/SupportFooter';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Fatura.one - Invoice Management',
-  description: 'Create and manage invoices easily',
+  title: 'Fatura.one — Free Offline PDF Invoice Generator | EN, SV, AR, KU',
+  description: 'Create professional B2B VAT invoices in seconds—even offline. Export clean PDFs with QR codes and share via WhatsApp in English, Swedish, Arabic, and Kurdish.',
   manifest: '/manifest.webmanifest',
 };
 
@@ -33,3 +33,4 @@ export default function RootLayout({
     </html>
   );
 }
+

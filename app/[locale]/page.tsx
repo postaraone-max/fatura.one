@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -111,7 +111,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     ],
     eyebrow: 'Platform & Web App',
     bentoTitle: 'Everything an invoice needs. Nothing it doesn’t.',
-    bentoSubtitle: 'Designed for clarity, speed, and day-to-day B2B operations across web and mobile screens.',
+    bentoSubtitle: 'Free offline PDF invoice generator for freelancers and small businesses. Calculate VAT automatically, add QR codes, and share invoices via WhatsApp across web and mobile.',
     bentoCards: [
       {
         title: 'Automatic VAT, zero mistakes',
@@ -217,7 +217,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     ],
     eyebrow: 'Plattform & webbapp',
     bentoTitle: 'Allt en faktura behöver. Inget onödigt.',
-    bentoSubtitle: 'Utformat för skärpa, tempo och smidigt arbete i webbappen oavsett skärm.',
+    bentoSubtitle: 'Enkelt och gratis faktureringsprogram för småföretag och frilansare. Skapa PDF-faktura med moms och QR-kod offline och skicka direkt via WhatsApp.',
     bentoCards: [
       {
         title: 'Automatisk moms utan fel',
@@ -323,7 +323,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     ],
     eyebrow: 'المنصة وتطبيق الويب',
     bentoTitle: 'كل ما تحتاجه الفاتورة. بلا تعقيد.',
-    bentoSubtitle: 'تصميم أنيق وسريع يجمع بين وضوح العرض وسهولة العمل داخل تطبيق الويب.',
+    bentoSubtitle: 'برنامج فواتير مجاني وسريع لإنشاء فاتورة PDF ضريبية بدون إنترنت مع رمز QR وإرسالها مباشرة عبر واتساب للشركات الصغيرة والمستقلين.',
     bentoCards: [
       {
         title: 'حساب تلقائي للضريبة بلا أخطاء',
@@ -429,7 +429,7 @@ const CONTENT: Record<SupportedLocale, HomeLocaleCopy> = {
     ],
     eyebrow: 'سیستەم و وێب ئەپ',
     bentoTitle: 'هەموو شتێک بۆ پسوولەیەکی ڕێک. بێ زیادەڕەوی.',
-    bentoSubtitle: 'دیزاینکراو بۆ ڕوونی و خێرایی لە نێوان ڕووکاری ناساندن و وێب ئەپدا.',
+    bentoSubtitle: 'بەرنامەی دروستکردنی پسووڵە و فاتوورە بەخۆڕایی، کارکردن بەبێ ئینتەرنێت، هەژمارکردنی باج و QR کۆد لەگەڵ ناردنی ڕاستەوخۆ بە وەتسئەپ.',
     bentoCards: [
       {
         title: 'هەژمارکردنی خۆکاری باج بێ هەڵە',
@@ -839,3 +839,4 @@ export default function LocaleHomePage() {
     </div>
   );
 }
+
