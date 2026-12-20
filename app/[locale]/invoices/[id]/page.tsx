@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import { SyncToFortnoxButton } from "@/components/SyncToFortnoxButton";
 
 interface InvoiceItem {
   description: string;
@@ -517,6 +518,14 @@ export default function InvoiceDetailPage() {
             </button>
           </div>
         </div>
+      </div>
+    
+      <div className="mt-4">
+        <SyncToFortnoxButton
+          invoiceId={invoice.id}
+          initialDocumentNumber={(invoice as typeof invoice & { fortnoxDocumentNumber?: string | null }).fortnoxDocumentNumber ?? null}
+          initialSyncedAt={(invoice as typeof invoice & { fortnoxSyncedAt?: string | Date | null }).fortnoxSyncedAt ?? null}
+        />
       </div>
     </div>
   );
