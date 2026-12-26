@@ -6,8 +6,13 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
+    await prisma.$executeRaw`
+      UPDATE public.keepalive
+      SET pinged_at = now()
+      WHERE id = 1
+    `;
     return NextResponse.json(
-      { ok: true, db: "up", timestamp: new Date().toISOString() },
+      { ok: true, db: "up", keepalive: "updated", timestamp: new Date().toISOString() },
       { status: 200 }
     );
   } catch {
